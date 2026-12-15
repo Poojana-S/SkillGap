@@ -1,8 +1,6 @@
-CREATE DATABASE SkillGapDB;
-GO
+CREATE DATABASE SkillGapDB
 
-USE SkillGapDB;
-GO
+USE SkillGapDB
 
 CREATE TABLE Roles(
     RoleId INT IDENTITY(1,1) PRIMARY KEY,
@@ -68,7 +66,7 @@ CREATE TABLE Courses(
  )
 
 CREATE UNIQUE INDEX UQ_Enrolment_ActiveOrCompleted ON Enrolments(EmployeeId, CourseId)
-WHERE Status IN ('Waitlisted', 'Enrolled', 'Completed');
+WHERE Status IN ('Waitlisted', 'Enrolled', 'Completed')
 
 
 
@@ -77,7 +75,7 @@ INSERT INTO Roles (RoleName, Description) VALUES
 ('Senior Backend Developer', 'Designs scalable backend systems, testing, and cloud services'),
 ('Cloud DevOps Engineer',    'Manages containers, CI/CD pipelines, and Azure infrastructure'),
 ('Data Analyst',             'Analyzes business data using SQL Server and Power BI'),
-('Full Stack Developer',     'Delivers end-to-end web applications and database backends');
+('Full Stack Developer',     'Delivers end-to-end web applications and database backends')
 
 
 INSERT INTO Skills (SkillName, Category) VALUES
@@ -88,7 +86,7 @@ INSERT INTO Skills (SkillName, Category) VALUES
 ('Docker & Containers',    'DevOps'),
 ('Azure Fundamentals',     'Cloud'),
 ('Git & CI/CD',            'DevOps'),
-('Power BI & Analytics',   'Data');
+('Power BI & Analytics',   'Data')
 
 
 INSERT INTO Courses (CourseTitle, SeatLimit, DurationHours, CourseFee) VALUES
@@ -96,7 +94,7 @@ INSERT INTO Courses (CourseTitle, SeatLimit, DurationHours, CourseFee) VALUES
 ('SQL Server & T-SQL Bootcamp',        2, 20, 3999.00),
 ('ASP.NET Core & xUnit Testing',       4, 30, 5999.00),
 ('Docker & Azure Cloud Essentials',    2, 18, 5499.00),
-('Data Analytics with SQL & Power BI', 5, 16, 3499.00);
+('Data Analytics with SQL & Power BI', 5, 16, 3499.00)
 
 
 INSERT INTO Employees (FullName, Email, Department, TargetRoleId) VALUES
@@ -105,7 +103,7 @@ INSERT INTO Employees (FullName, Email, Department, TargetRoleId) VALUES
 ('Rohan Verma',    'rohan.verma@company.com',    'Cloud Ops',   3),
 ('Sneha Iyer',     'sneha.iyer@company.com',     'Analytics',   4),
 ('Karthik Reddy',  'karthik.reddy@company.com',  'Engineering', 5),
-('Meera Krishnan', 'meera.krishnan@company.com', 'Engineering', 2);
+('Meera Krishnan', 'meera.krishnan@company.com', 'Engineering', 2)
 
 
 INSERT INTO RoleSkills (RoleId, SkillId, RequiredLevel) VALUES
@@ -113,7 +111,7 @@ INSERT INTO RoleSkills (RoleId, SkillId, RequiredLevel) VALUES
 (2, 1, 5), (2, 2, 4), (2, 3, 4), (2, 4, 4),            -- Senior Backend Dev
 (3, 5, 4), (3, 6, 4), (3, 7, 4),                       -- Cloud DevOps Engineer
 (4, 2, 4), (4, 8, 4),                                  -- Data Analyst
-(5, 1, 4), (5, 2, 3), (5, 3, 4), (5, 7, 3);            -- Full Stack Dev
+(5, 1, 4), (5, 2, 3), (5, 3, 4), (5, 7, 3)             -- Full Stack Dev
 
 
 INSERT INTO EmployeeSkills (EmployeeId, SkillId, CurrentLevel) VALUES
@@ -122,7 +120,7 @@ INSERT INTO EmployeeSkills (EmployeeId, SkillId, CurrentLevel) VALUES
 (3, 5, 2), (3, 6, 3),                      -- Rohan: needs higher Docker/Azure + Git
 (4, 2, 2), (4, 8, 3),                      -- Sneha: needs higher SQL & Power BI
 (5, 1, 3), (5, 3, 3),                      -- Karthik: needs SQL & Git
-(6, 1, 3), (6, 2, 2);                      -- Meera: needs higher skills for Senior Backend
+(6, 1, 3), (6, 2, 2)                       -- Meera: needs higher skills for Senior Backend
 
 
 INSERT INTO CourseSkills (CourseId, SkillId, TargetLevel) VALUES
@@ -130,7 +128,7 @@ INSERT INTO CourseSkills (CourseId, SkillId, TargetLevel) VALUES
 (2, 2, 4),                                 -- SQL Server Bootcamp -> SQL Server Level 4
 (3, 3, 4), (3, 4, 4),                      -- ASP.NET Core & xUnit -> ASP.NET Core 4, xUnit 4
 (4, 5, 4), (4, 6, 4), (4, 7, 3),           -- Docker & Azure -> Docker 4, Azure 4, Git 3
-(5, 2, 4), (5, 8, 4);                      -- Data Analytics -> SQL Server 4, Power BI 4
+(5, 2, 4), (5, 8, 4)                       -- Data Analytics -> SQL Server 4, Power BI 4
 
 
 INSERT INTO Enrolments (EmployeeId, CourseId, Status, EnrolledDate, CompletedDate) VALUES
@@ -149,7 +147,7 @@ INSERT INTO Enrolments (EmployeeId, CourseId, Status, EnrolledDate, CompletedDat
 (5, 1, 'Enrolled',   '2026-11-08', NULL),
 (5, 3, 'Completed',  '2026-10-15', '2026-11-01'),
 (6, 3, 'Enrolled',   '2026-11-14', NULL),
-(6, 4, 'Dropped',    '2026-10-20', NULL);
+(6, 4, 'Dropped',    '2026-10-20', NULL)
 
 -- Supports R1 (Skill gap per employee against TargetRoleId)
 CREATE VIEW vw_EmployeeSkillGap AS
@@ -172,7 +170,7 @@ FROM Employees e
 INNER JOIN Roles r ON e.TargetRoleId = r.RoleId
 INNER JOIN RoleSkills rs ON r.RoleId = rs.RoleId
 INNER JOIN Skills s ON rs.SkillId = s.SkillId
-LEFT JOIN EmployeeSkills es ON e.EmployeeId = es.EmployeeId AND rs.SkillId = es.SkillId;
+LEFT JOIN EmployeeSkills es ON e.EmployeeId = es.EmployeeId AND rs.SkillId = es.SkillId
 
 
 -- Supports R2 (Course enrolment & completion metrics)
@@ -188,7 +186,7 @@ SELECT
     SUM(CASE WHEN en.Status = 'Dropped'    THEN 1 ELSE 0 END) AS DroppedCount
 FROM Courses c
 LEFT JOIN Enrolments en ON c.CourseId = en.CourseId
-GROUP BY c.CourseId, c.CourseTitle, c.SeatLimit;
+GROUP BY c.CourseId, c.CourseTitle, c.SeatLimit
 
 
 -- Transaction 1 (COMMIT): Employee 1 completes Course 2 -> updates Enrolments & EmployeeSkills
@@ -272,7 +270,7 @@ SELECT
     SUM(SkillGap) AS TotalGapScore
 FROM vw_EmployeeSkillGap
 GROUP BY EmployeeId, FullName, Department, TargetRoleName
-ORDER BY TotalGapScore DESC, FullName;
+ORDER BY TotalGapScore DESC, FullName
 
 -- R2: Completion rate per course (excludes Dropped from active denominator, handles 0 safely)
 SELECT
@@ -291,7 +289,7 @@ SELECT
         )
     END AS CompletionRatePercent
 FROM vw_CourseCompletionSummary
-ORDER BY CompletionRatePercent DESC, CourseTitle;
+ORDER BY CompletionRatePercent DESC, CourseTitle
 
 -- R3: Skills most required across roles
 SELECT
@@ -304,4 +302,4 @@ SELECT
 FROM Skills s
 INNER JOIN RoleSkills rs ON s.SkillId = rs.SkillId
 GROUP BY s.SkillId, s.SkillName, s.Category
-ORDER BY RolesRequiringSkill DESC, AvgRequiredLevel DESC, s.SkillName;
+ORDER BY RolesRequiringSkill DESC, AvgRequiredLevel DESC, s.SkillName

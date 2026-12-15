@@ -4,8 +4,8 @@
     {
         static void Main(string[] args)
         {
-            MainModule mainModule = new MainModule();
-            mainModule.Run();
+            // MainModule mainModule = new MainModule();
+            // mainModule.Run();
         }
     }
 }
