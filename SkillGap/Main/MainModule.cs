@@ -5,6 +5,10 @@ using SkillGap.Service;
 
 namespace SkillGap.Main
 {
+    /// <summary>
+    /// Menu-driven console application entry point handling actor selection,
+    /// service orchestration, input parsing, and exception handling.
+    /// </summary>
     public class MainModule
     {
         private readonly IEmployeeService _employeeService;
@@ -96,6 +100,9 @@ namespace SkillGap.Main
             }
         }
 
+        // =====================================================================
+        // 1. EMPLOYEE / USER MENU
+        // =====================================================================
         private void ShowEmployeeMenu()
         {
             Employee? currentEmployee = null;
@@ -118,73 +125,65 @@ namespace SkillGap.Main
                 Console.Write("Choose an option: ");
 
                 string? choice = Console.ReadLine()?.Trim();
-                switch (choice)
+
+                try
                 {
-                    case "1":
-                        ExecuteSafely(() =>
-                        {
+                    switch (choice)
+                    {
+                        case "1":
                             currentEmployee ??= PromptAndLoadEmployee();
                             DisplayEmployeeProfile(currentEmployee.EmployeeId);
-                        });
-                        break;
-                    case "2":
-                        ExecuteSafely(() =>
-                        {
+                            break;
+                        case "2":
                             currentEmployee ??= PromptAndLoadEmployee();
                             DisplayEmployeeSkills(currentEmployee.EmployeeId);
-                        });
-                        break;
-                    case "3":
-                        ExecuteSafely(() =>
-                        {
+                            break;
+                        case "3":
                             currentEmployee ??= PromptAndLoadEmployee();
                             RunSkillGapAnalysisForEmployee(currentEmployee.EmployeeId);
-                        });
-                        break;
-                    case "4":
-                        ExecuteSafely(DisplayAvailableCourses);
-                        break;
-                    case "5":
-                        ExecuteSafely(() =>
-                        {
+                            break;
+                        case "4":
+                            DisplayAvailableCourses();
+                            break;
+                        case "5":
                             currentEmployee ??= PromptAndLoadEmployee();
                             EnrolEmployeeInCourse(currentEmployee.EmployeeId);
-                        });
-                        break;
-                    case "6":
-                        ExecuteSafely(() =>
-                        {
+                            break;
+                        case "6":
                             currentEmployee ??= PromptAndLoadEmployee();
                             DisplayEmployeeEnrolments(currentEmployee.EmployeeId);
-                        });
-                        break;
-                    case "7":
-                        ExecuteSafely(() =>
-                        {
+                            break;
+                        case "7":
                             currentEmployee ??= PromptAndLoadEmployee();
                             DisplayEmployeeLearningHistory(currentEmployee.EmployeeId);
-                        });
-                        break;
-                    case "8":
-                        ExecuteSafely(() =>
-                        {
+                            break;
+                        case "8":
                             currentEmployee ??= PromptAndLoadEmployee();
                             DropEmployeeEnrolment(currentEmployee.EmployeeId);
-                        });
-                        break;
-                    case "9":
-                        ExecuteSafely(() =>
-                        {
+                            break;
+                        case "9":
                             currentEmployee = PromptAndLoadEmployee();
                             Console.WriteLine($"Active employee switched to: {currentEmployee.FullName} (ID: {currentEmployee.EmployeeId})");
-                        });
-                        break;
-                    case "0":
-                        back = true;
-                        break;
-                    default:
-                        Console.WriteLine("Invalid choice. Please try again.");
-                        break;
+                            break;
+                        case "0":
+                            back = true;
+                            break;
+                        default:
+                            Console.WriteLine("Invalid choice. Please try again.");
+                            break;
+                    }
+                }
+                catch (SkillGapException ex)
+                {
+                    Console.WriteLine($"\n[Error] {ex.Message}");
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -195,6 +194,9 @@ namespace SkillGap.Main
             return _employeeService.GetEmployeeById(employeeId);
         }
 
+        // =====================================================================
+        // 2. MANAGER MENU
+        // =====================================================================
         private void ShowManagerMenu()
         {
             bool back = false;
@@ -211,56 +213,62 @@ namespace SkillGap.Main
                 Console.Write("Choose an option: ");
 
                 string? choice = Console.ReadLine()?.Trim();
-                switch (choice)
+
+                try
                 {
-                    case "1":
-                        ExecuteSafely(DisplayAllEmployees);
-                        break;
-                    case "2":
-                        ExecuteSafely(() =>
-                        {
-                            int employeeId = ReadInt("Enter Employee ID: ");
-                            DisplayEmployeeSkills(employeeId);
-                        });
-                        break;
-                    case "3":
-                        ExecuteSafely(() =>
-                        {
-                            int employeeId = ReadInt("Enter Employee ID: ");
-                            RunSkillGapAnalysisForEmployee(employeeId);
-                        });
-                        break;
-                    case "4":
-                        ExecuteSafely(() =>
-                        {
-                            List<EmployeeSkillGapReport> rows = _reportService.GetEmployeeSkillGapReport();
-                            ReportPrinter.PrintEmployeeSkillGapReport(rows);
-                        });
-                        break;
-                    case "5":
-                        ExecuteSafely(() =>
-                        {
-                            List<CourseCompletionReport> rows = _reportService.GetCourseCompletionReport();
-                            ReportPrinter.PrintCourseCompletionReport(rows);
-                        });
-                        break;
-                    case "6":
-                        ExecuteSafely(() =>
-                        {
-                            List<MostRequiredSkillReport> rows = _reportService.GetMostRequiredSkillsReport();
-                            ReportPrinter.PrintMostRequiredSkillsReport(rows);
-                        });
-                        break;
-                    case "0":
-                        back = true;
-                        break;
-                    default:
-                        Console.WriteLine("Invalid choice. Please try again.");
-                        break;
+                    switch (choice)
+                    {
+                        case "1":
+                            DisplayAllEmployees();
+                            break;
+                        case "2":
+                            DisplayAllEmployees();
+                            int empIdForSkills = ReadInt("Enter Employee ID: ");
+                            DisplayEmployeeSkills(empIdForSkills);
+                            break;
+                        case "3":
+                            DisplayAllEmployees();
+                            int empIdForGap = ReadInt("Enter Employee ID: ");
+                            RunSkillGapAnalysisForEmployee(empIdForGap);
+                            break;
+                        case "4":
+                            List<EmployeeSkillGapReport> gapRows = _reportService.GetEmployeeSkillGapReport();
+                            ReportPrinter.PrintEmployeeSkillGapReport(gapRows);
+                            break;
+                        case "5":
+                            List<CourseCompletionReport> completionRows = _reportService.GetCourseCompletionReport();
+                            ReportPrinter.PrintCourseCompletionReport(completionRows);
+                            break;
+                        case "6":
+                            List<MostRequiredSkillReport> skillRows = _reportService.GetMostRequiredSkillsReport();
+                            ReportPrinter.PrintMostRequiredSkillsReport(skillRows);
+                            break;
+                        case "0":
+                            back = true;
+                            break;
+                        default:
+                            Console.WriteLine("Invalid choice. Please try again.");
+                            break;
+                    }
+                }
+                catch (SkillGapException ex)
+                {
+                    Console.WriteLine($"\n[Error] {ex.Message}");
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
 
+        // =====================================================================
+        // 3. L&D ADMIN MENU
+        // =====================================================================
         private void ShowAdminMenu()
         {
             bool back = false;
@@ -280,49 +288,65 @@ namespace SkillGap.Main
                 Console.Write("Choose an option: ");
 
                 string? choice = Console.ReadLine()?.Trim();
-                switch (choice)
+
+                try
                 {
-                    case "1":
-                        ManageSkillsMenu();
-                        break;
-                    case "2":
-                        ManageRolesMenu();
-                        break;
-                    case "3":
-                        ManageRoleSkillsMenu();
-                        break;
-                    case "4":
-                        ManageCoursesMenu();
-                        break;
-                    case "5":
-                        ManageCourseSkillsMenu();
-                        break;
-                    case "6":
-                        ManageEmployeesMenu();
-                        break;
-                    case "7":
-                        ManageEnrolmentsViewMenu();
-                        break;
-                    case "8":
-                        ExecuteSafely(MarkCourseCompletionAction);
-                        break;
-                    case "9":
-                        ExecuteSafely(() =>
-                        {
+                    switch (choice)
+                    {
+                        case "1":
+                            ManageSkillsMenu();
+                            break;
+                        case "2":
+                            ManageRolesMenu();
+                            break;
+                        case "3":
+                            ManageRoleSkillsMenu();
+                            break;
+                        case "4":
+                            ManageCoursesMenu();
+                            break;
+                        case "5":
+                            ManageCourseSkillsMenu();
+                            break;
+                        case "6":
+                            ManageEmployeesMenu();
+                            break;
+                        case "7":
+                            ManageEnrolmentsViewMenu();
+                            break;
+                        case "8":
+                            MarkCourseCompletionAction();
+                            break;
+                        case "9":
                             List<CourseCompletionReport> rows = _reportService.GetCourseCompletionReport();
                             ReportPrinter.PrintCourseCompletionReport(rows);
-                        });
-                        break;
-                    case "0":
-                        back = true;
-                        break;
-                    default:
-                        Console.WriteLine("Invalid choice. Please try again.");
-                        break;
+                            break;
+                        case "0":
+                            back = true;
+                            break;
+                        default:
+                            Console.WriteLine("Invalid choice. Please try again.");
+                            break;
+                    }
+                }
+                catch (SkillGapException ex)
+                {
+                    Console.WriteLine($"\n[Error] {ex.Message}");
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
 
+        // =====================================================================
+        // ADMIN SUB-MENUS
+        // =====================================================================
         private void ManageSkillsMenu()
         {
             bool back = false;
@@ -337,44 +361,53 @@ namespace SkillGap.Main
                 Console.Write("Choose an option: ");
 
                 string? choice = Console.ReadLine()?.Trim();
-                switch (choice)
+
+                try
                 {
-                    case "1":
-                        ExecuteSafely(() =>
-                        {
-                            string name = ReadText("Skill Name: ");
-                            string category = ReadText("Category: ");
-                            int id = _skillService.AddSkill(new Skill(0, name, category));
-                            Console.WriteLine($"Skill added successfully with ID: {id}");
-                        });
-                        break;
-                    case "2":
-                        ExecuteSafely(DisplayAllSkills);
-                        break;
-                    case "3":
-                        ExecuteSafely(() =>
-                        {
-                            int id = ReadInt("Skill ID to update: ");
-                            string name = ReadText("New Skill Name: ");
-                            string category = ReadText("New Category: ");
-                            bool updated = _skillService.UpdateSkill(new Skill(id, name, category));
+                    switch (choice)
+                    {
+                        case "1":
+                            string addName = ReadText("Skill Name: ");
+                            string addCategory = ReadText("Category: ");
+                            int newSkillId = _skillService.AddSkill(new Skill(0, addName, addCategory));
+                            Console.WriteLine($"Skill added successfully with ID: {newSkillId}");
+                            break;
+                        case "2":
+                            DisplayAllSkills();
+                            break;
+                        case "3":
+                            DisplayAllSkills();
+                            int updateId = ReadInt("Skill ID to update: ");
+                            string newName = ReadText("New Skill Name: ");
+                            string newCategory = ReadText("New Category: ");
+                            bool updated = _skillService.UpdateSkill(new Skill(updateId, newName, newCategory));
                             Console.WriteLine(updated ? "Skill updated successfully." : "Skill was not updated.");
-                        });
-                        break;
-                    case "4":
-                        ExecuteSafely(() =>
-                        {
-                            int id = ReadInt("Skill ID to delete: ");
-                            bool deleted = _skillService.DeleteSkill(id);
+                            break;
+                        case "4":
+                            DisplayAllSkills();
+                            int deleteId = ReadInt("Skill ID to delete: ");
+                            bool deleted = _skillService.DeleteSkill(deleteId);
                             Console.WriteLine(deleted ? "Skill deleted successfully." : "Skill could not be deleted.");
-                        });
-                        break;
-                    case "0":
-                        back = true;
-                        break;
-                    default:
-                        Console.WriteLine("Invalid choice. Please try again.");
-                        break;
+                            break;
+                        case "0":
+                            back = true;
+                            break;
+                        default:
+                            Console.WriteLine("Invalid choice. Please try again.");
+                            break;
+                    }
+                }
+                catch (SkillGapException ex)
+                {
+                    Console.WriteLine($"\n[Error] {ex.Message}");
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -393,44 +426,53 @@ namespace SkillGap.Main
                 Console.Write("Choose an option: ");
 
                 string? choice = Console.ReadLine()?.Trim();
-                switch (choice)
+
+                try
                 {
-                    case "1":
-                        ExecuteSafely(() =>
-                        {
-                            string name = ReadText("Role Name: ");
-                            string description = ReadText("Description (optional): ");
-                            int id = _roleService.AddRole(new Role(0, name, description));
-                            Console.WriteLine($"Role added successfully with ID: {id}");
-                        });
-                        break;
-                    case "2":
-                        ExecuteSafely(DisplayAllRoles);
-                        break;
-                    case "3":
-                        ExecuteSafely(() =>
-                        {
-                            int id = ReadInt("Role ID to update: ");
-                            string name = ReadText("New Role Name: ");
-                            string description = ReadText("New Description (optional): ");
-                            bool updated = _roleService.UpdateRole(new Role(id, name, description));
+                    switch (choice)
+                    {
+                        case "1":
+                            string addName = ReadText("Role Name: ");
+                            string addDesc = ReadText("Description (optional): ");
+                            int newRoleId = _roleService.AddRole(new Role(0, addName, addDesc));
+                            Console.WriteLine($"Role added successfully with ID: {newRoleId}");
+                            break;
+                        case "2":
+                            DisplayAllRoles();
+                            break;
+                        case "3":
+                            DisplayAllRoles();
+                            int updateId = ReadInt("Role ID to update: ");
+                            string newName = ReadText("New Role Name: ");
+                            string newDesc = ReadText("New Description (optional): ");
+                            bool updated = _roleService.UpdateRole(new Role(updateId, newName, newDesc));
                             Console.WriteLine(updated ? "Role updated successfully." : "Role was not updated.");
-                        });
-                        break;
-                    case "4":
-                        ExecuteSafely(() =>
-                        {
-                            int id = ReadInt("Role ID to delete: ");
-                            bool deleted = _roleService.DeleteRole(id);
+                            break;
+                        case "4":
+                            DisplayAllRoles();
+                            int deleteId = ReadInt("Role ID to delete: ");
+                            bool deleted = _roleService.DeleteRole(deleteId);
                             Console.WriteLine(deleted ? "Role deleted successfully." : "Role could not be deleted.");
-                        });
-                        break;
-                    case "0":
-                        back = true;
-                        break;
-                    default:
-                        Console.WriteLine("Invalid choice. Please try again.");
-                        break;
+                            break;
+                        case "0":
+                            back = true;
+                            break;
+                        default:
+                            Console.WriteLine("Invalid choice. Please try again.");
+                            break;
+                    }
+                }
+                catch (SkillGapException ex)
+                {
+                    Console.WriteLine($"\n[Error] {ex.Message}");
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -449,63 +491,61 @@ namespace SkillGap.Main
                 Console.Write("Choose an option: ");
 
                 string? choice = Console.ReadLine()?.Trim();
-                switch (choice)
+
+                try
                 {
-                    case "1":
-                        ExecuteSafely(() =>
-                        {
+                    switch (choice)
+                    {
+                        case "1":
                             DisplayAllRoles();
                             DisplayAllSkills();
-                            int roleId = ReadInt("Role ID: ");
-                            int skillId = ReadInt("Skill ID: ");
-                            int requiredLevel = ReadInt("Required Level (1-5): ");
-                            int id = _roleSkillService.AddRoleSkill(new RoleSkill(0, roleId, skillId, requiredLevel));
+                            int addRoleId = ReadInt("Role ID: ");
+                            int addSkillId = ReadInt("Skill ID: ");
+                            int addLevel = ReadInt("Required Level (1-5): ");
+                            int id = _roleSkillService.AddRoleSkill(new RoleSkill(0, addRoleId, addSkillId, addLevel));
                             Console.WriteLine($"Role-skill requirement mapped with ID: {id}");
-                        });
-                        break;
-                    case "2":
-                        ExecuteSafely(() =>
-                        {
-                            int roleId = ReadInt("Role ID: ");
-                            List<RoleSkillDetail> details = _skillGapService.GetRequiredSkillsForRole(roleId);
-                            Console.WriteLine($"\nRequired Skills for Role ID {roleId}:");
-                            if (details.Count == 0)
-                            {
-                                Console.WriteLine("No skills mapped to this role yet.");
-                                return;
-                            }
-
-                            foreach (RoleSkillDetail d in details)
-                            {
-                                Console.WriteLine($"  Skill {d.SkillId}: {d.SkillName} ({d.Category}) - Required Level: {d.RequiredLevel}");
-                            }
-                        });
-                        break;
-                    case "3":
-                        ExecuteSafely(() =>
-                        {
-                            int roleId = ReadInt("Role ID: ");
-                            int skillId = ReadInt("Skill ID: ");
-                            int requiredLevel = ReadInt("New Required Level (1-5): ");
-                            bool updated = _roleSkillService.UpdateRoleSkill(new RoleSkill(0, roleId, skillId, requiredLevel));
+                            break;
+                        case "2":
+                            DisplayAllRoles();
+                            int viewRoleId = ReadInt("Role ID: ");
+                            DisplayRoleSkillRequirements(viewRoleId);
+                            break;
+                        case "3":
+                            DisplayAllRoles();
+                            int updateRoleId = ReadInt("Role ID: ");
+                            DisplayRoleSkillRequirements(updateRoleId);
+                            int updateSkillId = ReadInt("Skill ID to update: ");
+                            int newLevel = ReadInt("New Required Level (1-5): ");
+                            bool updated = _roleSkillService.UpdateRoleSkill(new RoleSkill(0, updateRoleId, updateSkillId, newLevel));
                             Console.WriteLine(updated ? "Required skill level updated." : "Mapping was not updated.");
-                        });
-                        break;
-                    case "4":
-                        ExecuteSafely(() =>
-                        {
-                            int roleId = ReadInt("Role ID: ");
-                            int skillId = ReadInt("Skill ID: ");
-                            bool removed = _roleSkillService.RemoveRoleSkill(roleId, skillId);
+                            break;
+                        case "4":
+                            DisplayAllRoles();
+                            int removeRoleId = ReadInt("Role ID: ");
+                            DisplayRoleSkillRequirements(removeRoleId);
+                            int removeSkillId = ReadInt("Skill ID to remove: ");
+                            bool removed = _roleSkillService.RemoveRoleSkill(removeRoleId, removeSkillId);
                             Console.WriteLine(removed ? "Skill requirement removed." : "Mapping was not removed.");
-                        });
-                        break;
-                    case "0":
-                        back = true;
-                        break;
-                    default:
-                        Console.WriteLine("Invalid choice. Please try again.");
-                        break;
+                            break;
+                        case "0":
+                            back = true;
+                            break;
+                        default:
+                            Console.WriteLine("Invalid choice. Please try again.");
+                            break;
+                    }
+                }
+                catch (SkillGapException ex)
+                {
+                    Console.WriteLine($"\n[Error] {ex.Message}");
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -524,48 +564,57 @@ namespace SkillGap.Main
                 Console.Write("Choose an option: ");
 
                 string? choice = Console.ReadLine()?.Trim();
-                switch (choice)
+
+                try
                 {
-                    case "1":
-                        ExecuteSafely(() =>
-                        {
-                            string title = ReadText("Course Title: ");
-                            int seatLimit = ReadInt("Seat Limit: ");
-                            int durationHours = ReadInt("Duration (Hours): ");
-                            decimal fee = ReadDecimal("Course Fee: ");
-                            int id = _courseService.AddCourse(new Course(0, title, seatLimit, durationHours, fee));
-                            Console.WriteLine($"Course added successfully with ID: {id}");
-                        });
-                        break;
-                    case "2":
-                        ExecuteSafely(DisplayAllCourses);
-                        break;
-                    case "3":
-                        ExecuteSafely(() =>
-                        {
-                            int id = ReadInt("Course ID to update: ");
-                            string title = ReadText("New Course Title: ");
-                            int seatLimit = ReadInt("New Seat Limit: ");
-                            int durationHours = ReadInt("New Duration (Hours): ");
-                            decimal fee = ReadDecimal("New Course Fee: ");
-                            bool updated = _courseService.UpdateCourse(new Course(id, title, seatLimit, durationHours, fee));
+                    switch (choice)
+                    {
+                        case "1":
+                            string addTitle = ReadText("Course Title: ");
+                            int addSeatLimit = ReadInt("Seat Limit: ");
+                            int addDuration = ReadInt("Duration (Hours): ");
+                            decimal addFee = ReadDecimal("Course Fee: ");
+                            int newCourseId = _courseService.AddCourse(new Course(0, addTitle, addSeatLimit, addDuration, addFee));
+                            Console.WriteLine($"Course added successfully with ID: {newCourseId}");
+                            break;
+                        case "2":
+                            DisplayAllCourses();
+                            break;
+                        case "3":
+                            DisplayAllCourses();
+                            int updateId = ReadInt("Course ID to update: ");
+                            string newTitle = ReadText("New Course Title: ");
+                            int newSeatLimit = ReadInt("New Seat Limit: ");
+                            int newDuration = ReadInt("New Duration (Hours): ");
+                            decimal newFee = ReadDecimal("New Course Fee: ");
+                            bool updated = _courseService.UpdateCourse(new Course(updateId, newTitle, newSeatLimit, newDuration, newFee));
                             Console.WriteLine(updated ? "Course updated successfully." : "Course was not updated.");
-                        });
-                        break;
-                    case "4":
-                        ExecuteSafely(() =>
-                        {
-                            int id = ReadInt("Course ID to delete: ");
-                            bool deleted = _courseService.DeleteCourse(id);
+                            break;
+                        case "4":
+                            DisplayAllCourses();
+                            int deleteId = ReadInt("Course ID to delete: ");
+                            bool deleted = _courseService.DeleteCourse(deleteId);
                             Console.WriteLine(deleted ? "Course deleted successfully." : "Course could not be deleted.");
-                        });
-                        break;
-                    case "0":
-                        back = true;
-                        break;
-                    default:
-                        Console.WriteLine("Invalid choice. Please try again.");
-                        break;
+                            break;
+                        case "0":
+                            back = true;
+                            break;
+                        default:
+                            Console.WriteLine("Invalid choice. Please try again.");
+                            break;
+                    }
+                }
+                catch (SkillGapException ex)
+                {
+                    Console.WriteLine($"\n[Error] {ex.Message}");
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -583,54 +632,52 @@ namespace SkillGap.Main
                 Console.Write("Choose an option: ");
 
                 string? choice = Console.ReadLine()?.Trim();
-                switch (choice)
+
+                try
                 {
-                    case "1":
-                        ExecuteSafely(() =>
-                        {
+                    switch (choice)
+                    {
+                        case "1":
                             DisplayAllCourses();
                             DisplayAllSkills();
-                            int courseId = ReadInt("Course ID: ");
-                            int skillId = ReadInt("Skill ID: ");
+                            int addCourseId = ReadInt("Course ID: ");
+                            int addSkillId = ReadInt("Skill ID: ");
                             int targetLevel = ReadInt("Target Skill Level Taught (1-5): ");
-                            int id = _courseSkillService.AddCourseSkill(new CourseSkill(0, courseId, skillId, targetLevel));
+                            int id = _courseSkillService.AddCourseSkill(new CourseSkill(0, addCourseId, addSkillId, targetLevel));
                             Console.WriteLine($"Course-skill mapping created with ID: {id}");
-                        });
-                        break;
-                    case "2":
-                        ExecuteSafely(() =>
-                        {
-                            int courseId = ReadInt("Course ID: ");
-                            List<CourseSkill> mappings = _courseSkillService.GetCourseSkillsByCourseId(courseId);
-                            Console.WriteLine($"\nSkills mapped to Course ID {courseId}:");
-                            if (mappings.Count == 0)
-                            {
-                                Console.WriteLine("No skills mapped to this course yet.");
-                                return;
-                            }
-
-                            foreach (CourseSkill cs in mappings)
-                            {
-                                Skill skill = _skillService.GetSkillById(cs.SkillId);
-                                Console.WriteLine($"  Skill {cs.SkillId}: {skill.SkillName} -> Target Level {cs.TargetLevel}");
-                            }
-                        });
-                        break;
-                    case "3":
-                        ExecuteSafely(() =>
-                        {
-                            int courseId = ReadInt("Course ID: ");
-                            int skillId = ReadInt("Skill ID: ");
-                            bool removed = _courseSkillService.RemoveCourseSkill(courseId, skillId);
+                            break;
+                        case "2":
+                            DisplayAllCourses();
+                            int viewCourseId = ReadInt("Course ID: ");
+                            DisplayCourseMappedSkills(viewCourseId);
+                            break;
+                        case "3":
+                            DisplayAllCourses();
+                            int removeCourseId = ReadInt("Course ID: ");
+                            DisplayCourseMappedSkills(removeCourseId);
+                            int removeSkillId = ReadInt("Skill ID to remove: ");
+                            bool removed = _courseSkillService.RemoveCourseSkill(removeCourseId, removeSkillId);
                             Console.WriteLine(removed ? "Course-skill mapping removed." : "Mapping was not removed.");
-                        });
-                        break;
-                    case "0":
-                        back = true;
-                        break;
-                    default:
-                        Console.WriteLine("Invalid choice. Please try again.");
-                        break;
+                            break;
+                        case "0":
+                            back = true;
+                            break;
+                        default:
+                            Console.WriteLine("Invalid choice. Please try again.");
+                            break;
+                    }
+                }
+                catch (SkillGapException ex)
+                {
+                    Console.WriteLine($"\n[Error] {ex.Message}");
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -651,72 +698,80 @@ namespace SkillGap.Main
                 Console.Write("Choose an option: ");
 
                 string? choice = Console.ReadLine()?.Trim();
-                switch (choice)
+
+                try
                 {
-                    case "1":
-                        ExecuteSafely(DisplayAllEmployees);
-                        break;
-                    case "2":
-                        ExecuteSafely(() =>
-                        {
-                            string fullName = ReadText("Full Name: ");
-                            string email = ReadText("Email: ");
-                            string department = ReadText("Department: ");
+                    switch (choice)
+                    {
+                        case "1":
+                            DisplayAllEmployees();
+                            break;
+                        case "2":
+                            string addName = ReadText("Full Name: ");
+                            string addEmail = ReadText("Email: ");
+                            string addDept = ReadText("Department: ");
                             DisplayAllRoles();
-                            int? targetRoleId = ReadOptionalInt("Target Role ID (press Enter to skip): ");
-                            int id = _employeeService.AddEmployee(new Employee(0, fullName, email, department, targetRoleId));
-                            Console.WriteLine($"Employee added successfully with ID: {id}");
-                        });
-                        break;
-                    case "3":
-                        ExecuteSafely(() =>
-                        {
-                            int id = ReadInt("Employee ID to update: ");
-                            string fullName = ReadText("New Full Name: ");
-                            string email = ReadText("New Email: ");
-                            string department = ReadText("New Department: ");
-                            int? targetRoleId = ReadOptionalInt("New Target Role ID (press Enter to clear): ");
-                            bool updated = _employeeService.UpdateEmployee(new Employee(id, fullName, email, department, targetRoleId));
+                            int? addRoleId = ReadOptionalInt("Target Role ID (press Enter to skip): ");
+                            int newEmpId = _employeeService.AddEmployee(new Employee(0, addName, addEmail, addDept, addRoleId));
+                            Console.WriteLine($"Employee added successfully with ID: {newEmpId}");
+                            break;
+                        case "3":
+                            DisplayAllEmployees();
+                            int updateId = ReadInt("Employee ID to update: ");
+                            string newName = ReadText("New Full Name: ");
+                            string newEmail = ReadText("New Email: ");
+                            string newDept = ReadText("New Department: ");
+                            DisplayAllRoles();
+                            int? newRoleId = ReadOptionalInt("New Target Role ID (press Enter to clear): ");
+                            bool updated = _employeeService.UpdateEmployee(new Employee(updateId, newName, newEmail, newDept, newRoleId));
                             Console.WriteLine(updated ? "Employee updated successfully." : "Employee was not updated.");
-                        });
-                        break;
-                    case "4":
-                        ExecuteSafely(() =>
-                        {
+                            break;
+                        case "4":
+                            DisplayAllEmployees();
                             DisplayAllSkills();
-                            int employeeId = ReadInt("Employee ID: ");
-                            int skillId = ReadInt("Skill ID: ");
-                            int level = ReadInt("Initial Skill Level (1-5): ");
-                            int id = _employeeSkillService.AssignInitialSkill(new EmployeeSkill(0, employeeId, skillId, level, DateTime.Now));
-                            Console.WriteLine($"Initial skill assigned with ID: {id}");
-                        });
-                        break;
-                    case "5":
-                        ExecuteSafely(() =>
-                        {
-                            int employeeId = ReadInt("Employee ID: ");
-                            int skillId = ReadInt("Skill ID: ");
-                            int level = ReadInt("New Skill Level (1-5): ");
-                            bool updated = _employeeSkillService.UpdateEmployeeSkill(
-                                new EmployeeSkill(0, employeeId, skillId, level, DateTime.Now),
+                            int assignEmpId = ReadInt("Employee ID: ");
+                            int assignSkillId = ReadInt("Skill ID: ");
+                            int assignLevel = ReadInt("Initial Skill Level (1-5): ");
+                            int empSkillId = _employeeSkillService.AssignInitialSkill(
+                                new EmployeeSkill(0, assignEmpId, assignSkillId, assignLevel, DateTime.Now));
+                            Console.WriteLine($"Initial skill assigned with ID: {empSkillId}");
+                            break;
+                        case "5":
+                            DisplayAllEmployees();
+                            int editEmpId = ReadInt("Employee ID: ");
+                            DisplayEmployeeSkills(editEmpId);
+                            int editSkillId = ReadInt("Skill ID to update: ");
+                            int editLevel = ReadInt("New Skill Level (1-5): ");
+                            bool skillUpdated = _employeeSkillService.UpdateEmployeeSkill(
+                                new EmployeeSkill(0, editEmpId, editSkillId, editLevel, DateTime.Now),
                                 isFromCourseCompletion: false);
-                            Console.WriteLine(updated ? "Employee skill updated." : "No changes made.");
-                        });
-                        break;
-                    case "6":
-                        ExecuteSafely(() =>
-                        {
-                            int id = ReadInt("Employee ID to delete: ");
-                            bool deleted = _employeeService.DeleteEmployee(id);
+                            Console.WriteLine(skillUpdated ? "Employee skill updated." : "No changes made.");
+                            break;
+                        case "6":
+                            DisplayAllEmployees();
+                            int deleteId = ReadInt("Employee ID to delete: ");
+                            bool deleted = _employeeService.DeleteEmployee(deleteId);
                             Console.WriteLine(deleted ? "Employee deleted successfully." : "Employee could not be deleted.");
-                        });
-                        break;
-                    case "0":
-                        back = true;
-                        break;
-                    default:
-                        Console.WriteLine("Invalid choice. Please try again.");
-                        break;
+                            break;
+                        case "0":
+                            back = true;
+                            break;
+                        default:
+                            Console.WriteLine("Invalid choice. Please try again.");
+                            break;
+                    }
+                }
+                catch (SkillGapException ex)
+                {
+                    Console.WriteLine($"\n[Error] {ex.Message}");
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -735,45 +790,59 @@ namespace SkillGap.Main
                 Console.Write("Choose an option: ");
 
                 string? choice = Console.ReadLine()?.Trim();
-                switch (choice)
+
+                try
                 {
-                    case "1":
-                        ExecuteSafely(() => PrintEnrolmentList(_enrolmentService.GetAllEnrolments(), "All Enrolments"));
-                        break;
-                    case "2":
-                        ExecuteSafely(() =>
-                        {
+                    switch (choice)
+                    {
+                        case "1":
+                            PrintEnrolmentList(_enrolmentService.GetAllEnrolments(), "All Enrolments");
+                            break;
+                        case "2":
+                            DisplayAllCourses();
                             int courseId = ReadInt("Course ID: ");
                             PrintEnrolmentList(_enrolmentService.GetEnrolmentsByCourseId(courseId), $"Enrolments for Course ID {courseId}");
-                        });
-                        break;
-                    case "3":
-                        ExecuteSafely(() =>
-                        {
-                            int courseId = ReadInt("Course ID: ");
-                            PrintEnrolmentList(_enrolmentService.GetWaitlistedEnrolmentsByCourseId(courseId), $"Waitlist for Course ID {courseId}");
-                        });
-                        break;
-                    case "4":
-                        ExecuteSafely(() =>
-                        {
-                            int courseId = ReadInt("Course ID: ");
-                            Enrolment? promoted = _enrolmentService.PromoteNextWaitlisted(courseId);
+                            break;
+                        case "3":
+                            DisplayAllCourses();
+                            int waitlistCourseId = ReadInt("Course ID: ");
+                            PrintEnrolmentList(_enrolmentService.GetWaitlistedEnrolmentsByCourseId(waitlistCourseId), $"Waitlist for Course ID {waitlistCourseId}");
+                            break;
+                        case "4":
+                            DisplayAllCourses();
+                            int promoteCourseId = ReadInt("Course ID: ");
+                            PrintEnrolmentList(_enrolmentService.GetWaitlistedEnrolmentsByCourseId(promoteCourseId), $"Waitlist for Course ID {promoteCourseId}");
+                            Enrolment? promoted = _enrolmentService.PromoteNextWaitlisted(promoteCourseId);
                             Console.WriteLine(promoted != null
                                 ? $"Promoted Enrolment ID {promoted.EnrolmentId} (Employee ID {promoted.EmployeeId}) to Enrolled."
                                 : "No waitlisted employees found for this course.");
-                        });
-                        break;
-                    case "0":
-                        back = true;
-                        break;
-                    default:
-                        Console.WriteLine("Invalid choice. Please try again.");
-                        break;
+                            break;
+                        case "0":
+                            back = true;
+                            break;
+                        default:
+                            Console.WriteLine("Invalid choice. Please try again.");
+                            break;
+                    }
+                }
+                catch (SkillGapException ex)
+                {
+                    Console.WriteLine($"\n[Error] {ex.Message}");
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
 
+        // =====================================================================
+        // SHARED WORKFLOW & DISPLAY METHODS
+        // =====================================================================
         private void DisplayEmployeeProfile(int employeeId)
         {
             Employee emp = _employeeService.GetEmployeeById(employeeId);
@@ -808,6 +877,39 @@ namespace SkillGap.Main
             {
                 Console.WriteLine(
                     $"{s.SkillId,-4} {s.SkillName,-25} {s.Category,-15} {s.CurrentLevel,-6} {s.LastUpdated:yyyy-MM-dd HH:mm}");
+            }
+        }
+
+        private void DisplayRoleSkillRequirements(int roleId)
+        {
+            List<RoleSkillDetail> details = _skillGapService.GetRequiredSkillsForRole(roleId);
+            Console.WriteLine($"\nRequired Skills for Role ID {roleId}:");
+            if (details.Count == 0)
+            {
+                Console.WriteLine("No skills mapped to this role yet.");
+                return;
+            }
+
+            foreach (RoleSkillDetail d in details)
+            {
+                Console.WriteLine($"  Skill {d.SkillId}: {d.SkillName} ({d.Category}) - Required Level: {d.RequiredLevel}");
+            }
+        }
+
+        private void DisplayCourseMappedSkills(int courseId)
+        {
+            List<CourseSkill> mappings = _courseSkillService.GetCourseSkillsByCourseId(courseId);
+            Console.WriteLine($"\nSkills mapped to Course ID {courseId}:");
+            if (mappings.Count == 0)
+            {
+                Console.WriteLine("No skills mapped to this course yet.");
+                return;
+            }
+
+            foreach (CourseSkill cs in mappings)
+            {
+                Skill skill = _skillService.GetSkillById(cs.SkillId);
+                Console.WriteLine($"  Skill {cs.SkillId}: {skill.SkillName} -> Target Level {cs.TargetLevel}");
             }
         }
 
@@ -1002,50 +1104,6 @@ namespace SkillGap.Main
                 string completedText = e.CompletedDate.HasValue ? e.CompletedDate.Value.ToString("yyyy-MM-dd") : "-";
                 Console.WriteLine(
                     $"{e.EnrolmentId,-4} {e.EmployeeId,-6} {e.CourseId,-9} {e.Status,-12} {e.EnrolledDate:yyyy-MM-dd}   {completedText,-12}");
-            }
-        }
-
-        private static void ExecuteSafely(Action action)
-        {
-            try
-            {
-                action();
-            }
-            catch (DuplicateEnrolmentException ex)
-            {
-                Console.WriteLine($"\n[Duplicate Enrolment] {ex.Message}");
-            }
-            catch (InvalidSkillLevelException ex)
-            {
-                Console.WriteLine($"\n[Invalid Skill Level] {ex.Message}");
-            }
-            catch (SkillUpdateNotAllowedException ex)
-            {
-                Console.WriteLine($"\n[Skill Rule Violation] {ex.Message}");
-            }
-            catch (RecordNotFoundException ex)
-            {
-                Console.WriteLine($"\n[Not Found] {ex.Message}");
-            }
-            catch (ValidationException ex)
-            {
-                Console.WriteLine($"\n[Validation Error] {ex.Message}");
-            }
-            catch (BusinessRuleException ex)
-            {
-                Console.WriteLine($"\n[Business Rule] {ex.Message}");
-            }
-            catch (SkillGapException ex)
-            {
-                Console.WriteLine($"\n[Application Error] {ex.Message}");
-            }
-            catch (SqlException ex)
-            {
-                Console.WriteLine($"\n[Database Error] Could not complete database operation: {ex.Message}");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
             }
         }
 
