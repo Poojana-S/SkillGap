@@ -1,8 +1,5 @@
 namespace SkillGap.Exceptions
 {
-    /// <summary>
-    /// Thrown when a requested entity record (Employee, Role, Skill, Course, or Enrolment) cannot be found.
-    /// </summary>
     public class RecordNotFoundException : SkillGapException
     {
         public RecordNotFoundException() { }
