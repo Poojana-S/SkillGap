@@ -2,5 +2,6 @@
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
   </Folder>
+  <Project Path="SkillGap.Tests/SkillGap.Tests.csproj" Id="b8cb8cc1-cc5f-4c9a-8df9-2cbf78cb2733" />
   <Project Path="SkillGap/SkillGap.csproj" Id="87095a21-1927-4ca8-bad1-856b92ac7806" />
 </Solution>
