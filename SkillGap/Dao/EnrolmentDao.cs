@@ -77,6 +77,18 @@ namespace SkillGap.Dao
 
         public List<Enrolment> GetEnrolmentsByCourseId(int courseId)
         {
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+            return GetEnrolmentsByCourseId(courseId, conn, null);
+        }
+
+        public List<Enrolment> GetEnrolmentsByCourseId(int courseId, SqlConnection conn, SqlTransaction transaction)
+        {
+            return GetEnrolmentsByCourseId(courseId, conn, (SqlTransaction?)transaction);
+        }
+
+        private List<Enrolment> GetEnrolmentsByCourseId(int courseId, SqlConnection conn, SqlTransaction? transaction)
+        {
             const string query = @"
                 SELECT EnrolmentId, EmployeeId, CourseId, Status, EnrolledDate, CompletedDate
                 FROM Enrolments
@@ -85,10 +97,7 @@ namespace SkillGap.Dao
 
             List<Enrolment> enrolments = new List<Enrolment>();
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
-
-            using SqlCommand cmd = new SqlCommand(query, conn);
+            using SqlCommand cmd = new SqlCommand(query, conn, transaction);
             cmd.Parameters.AddWithValue("@CourseId", courseId);
 
             using SqlDataReader reader = cmd.ExecuteReader();
@@ -125,16 +134,25 @@ namespace SkillGap.Dao
 
         public bool UpdateEnrolmentStatus(int enrolmentId, string status, DateTime? completedDate)
         {
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+            return UpdateEnrolmentStatus(enrolmentId, status, completedDate, conn, null);
+        }
+
+        public bool UpdateEnrolmentStatus(int enrolmentId, string status, DateTime? completedDate, SqlConnection conn, SqlTransaction transaction)
+        {
+            return UpdateEnrolmentStatus(enrolmentId, status, completedDate, conn, (SqlTransaction?)transaction);
+        }
+
+        private bool UpdateEnrolmentStatus(int enrolmentId, string status, DateTime? completedDate, SqlConnection conn, SqlTransaction? transaction)
+        {
             const string query = @"
                 UPDATE Enrolments
                 SET Status = @Status,
                     CompletedDate = @CompletedDate
                 WHERE EnrolmentId = @EnrolmentId;";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
-
-            using SqlCommand cmd = new SqlCommand(query, conn);
+            using SqlCommand cmd = new SqlCommand(query, conn, transaction);
             cmd.Parameters.AddWithValue("@Status", status);
             cmd.Parameters.AddWithValue("@CompletedDate", (object?)completedDate ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@EnrolmentId", enrolmentId);
@@ -145,15 +163,24 @@ namespace SkillGap.Dao
 
         public int GetEnrolledCountByCourseId(int courseId)
         {
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+            return GetEnrolledCountByCourseId(courseId, conn, null);
+        }
+
+        public int GetEnrolledCountByCourseId(int courseId, SqlConnection conn, SqlTransaction transaction)
+        {
+            return GetEnrolledCountByCourseId(courseId, conn, (SqlTransaction?)transaction);
+        }
+
+        private int GetEnrolledCountByCourseId(int courseId, SqlConnection conn, SqlTransaction? transaction)
+        {
             const string query = @"
                 SELECT COUNT(*)
                 FROM Enrolments
                 WHERE CourseId = @CourseId AND Status = 'Enrolled';";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
-
-            using SqlCommand cmd = new SqlCommand(query, conn);
+            using SqlCommand cmd = new SqlCommand(query, conn, transaction);
             cmd.Parameters.AddWithValue("@CourseId", courseId);
 
             return Convert.ToInt32(cmd.ExecuteScalar());

@@ -8,15 +8,24 @@ namespace SkillGap.Dao
     {
         public int AddEmployeeSkill(EmployeeSkill employeeSkill)
         {
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+            return AddEmployeeSkill(employeeSkill, conn, null);
+        }
+
+        public int AddEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction transaction)
+        {
+            return AddEmployeeSkill(employeeSkill, conn, (SqlTransaction?)transaction);
+        }
+
+        private int AddEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction? transaction)
+        {
             const string query = @"
                 INSERT INTO EmployeeSkills (EmployeeId, SkillId, CurrentLevel, LastUpdated)
                 OUTPUT INSERTED.EmployeeSkillId
                 VALUES (@EmployeeId, @SkillId, @CurrentLevel, @LastUpdated);";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
-
-            using SqlCommand cmd = new SqlCommand(query, conn);
+            using SqlCommand cmd = new SqlCommand(query, conn, transaction);
             cmd.Parameters.AddWithValue("@EmployeeId", employeeSkill.EmployeeId);
             cmd.Parameters.AddWithValue("@SkillId", employeeSkill.SkillId);
             cmd.Parameters.AddWithValue("@CurrentLevel", employeeSkill.CurrentLevel);
@@ -54,15 +63,24 @@ namespace SkillGap.Dao
 
         public EmployeeSkill? GetEmployeeSkill(int employeeId, int skillId)
         {
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+            return GetEmployeeSkill(employeeId, skillId, conn, null);
+        }
+
+        public EmployeeSkill? GetEmployeeSkill(int employeeId, int skillId, SqlConnection conn, SqlTransaction transaction)
+        {
+            return GetEmployeeSkill(employeeId, skillId, conn, (SqlTransaction?)transaction);
+        }
+
+        private EmployeeSkill? GetEmployeeSkill(int employeeId, int skillId, SqlConnection conn, SqlTransaction? transaction)
+        {
             const string query = @"
                 SELECT EmployeeSkillId, EmployeeId, SkillId, CurrentLevel, LastUpdated
                 FROM EmployeeSkills
                 WHERE EmployeeId = @EmployeeId AND SkillId = @SkillId;";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
-
-            using SqlCommand cmd = new SqlCommand(query, conn);
+            using SqlCommand cmd = new SqlCommand(query, conn, transaction);
             cmd.Parameters.AddWithValue("@EmployeeId", employeeId);
             cmd.Parameters.AddWithValue("@SkillId", skillId);
 
@@ -77,16 +95,25 @@ namespace SkillGap.Dao
 
         public bool UpdateEmployeeSkill(EmployeeSkill employeeSkill)
         {
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+            return UpdateEmployeeSkill(employeeSkill, conn, null);
+        }
+
+        public bool UpdateEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction transaction)
+        {
+            return UpdateEmployeeSkill(employeeSkill, conn, (SqlTransaction?)transaction);
+        }
+
+        private bool UpdateEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction? transaction)
+        {
             const string query = @"
                 UPDATE EmployeeSkills
                 SET CurrentLevel = @CurrentLevel,
                     LastUpdated = @LastUpdated
                 WHERE EmployeeId = @EmployeeId AND SkillId = @SkillId;";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
-
-            using SqlCommand cmd = new SqlCommand(query, conn);
+            using SqlCommand cmd = new SqlCommand(query, conn, transaction);
             cmd.Parameters.AddWithValue("@CurrentLevel", employeeSkill.CurrentLevel);
             cmd.Parameters.AddWithValue("@LastUpdated", employeeSkill.LastUpdated);
             cmd.Parameters.AddWithValue("@EmployeeId", employeeSkill.EmployeeId);
