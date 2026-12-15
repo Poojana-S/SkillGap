@@ -44,5 +44,89 @@ namespace SkillGap.Dao
 
             return reportRows;
         }
+
+        public List<CourseCompletionReport> GetCourseCompletionReport()
+        {
+            const string query = @"
+                SELECT
+                    CourseId,
+                    CourseTitle,
+                    SeatLimit,
+                    CompletedCount,
+                    EnrolledCount,
+                    WaitlistedCount,
+                    DroppedCount,
+                    CASE
+                        WHEN (CompletedCount + EnrolledCount + WaitlistedCount) = 0 THEN CAST(0.00 AS DECIMAL(5,2))
+                        ELSE CAST(
+                            (CompletedCount * 100.0) / (CompletedCount + EnrolledCount + WaitlistedCount)
+                            AS DECIMAL(5,2)
+                        )
+                    END AS CompletionRatePercent
+                FROM vw_CourseCompletionSummary
+                ORDER BY CompletionRatePercent DESC, CourseTitle;";
+
+            List<CourseCompletionReport> reportRows = new List<CourseCompletionReport>();
+
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+
+            using SqlCommand cmd = new SqlCommand(query, conn);
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                reportRows.Add(new CourseCompletionReport(
+                    reader.GetInt32(reader.GetOrdinal("CourseId")),
+                    reader.GetString(reader.GetOrdinal("CourseTitle")),
+                    reader.GetInt32(reader.GetOrdinal("SeatLimit")),
+                    reader.GetInt32(reader.GetOrdinal("CompletedCount")),
+                    reader.GetInt32(reader.GetOrdinal("EnrolledCount")),
+                    reader.GetInt32(reader.GetOrdinal("WaitlistedCount")),
+                    reader.GetInt32(reader.GetOrdinal("DroppedCount")),
+                    reader.GetDecimal(reader.GetOrdinal("CompletionRatePercent"))
+                ));
+            }
+
+            return reportRows;
+        }
+
+        public List<MostRequiredSkillReport> GetMostRequiredSkillsReport()
+        {
+            const string query = @"
+                SELECT
+                    s.SkillId,
+                    s.SkillName,
+                    s.Category,
+                    COUNT(DISTINCT rs.RoleId) AS RolesRequiringSkill,
+                    CAST(AVG(CAST(rs.RequiredLevel AS DECIMAL(4,2))) AS DECIMAL(4,2)) AS AvgRequiredLevel,
+                    MAX(rs.RequiredLevel) AS MaxRequiredLevel
+                FROM Skills s
+                INNER JOIN RoleSkills rs ON s.SkillId = rs.SkillId
+                GROUP BY s.SkillId, s.SkillName, s.Category
+                ORDER BY RolesRequiringSkill DESC, AvgRequiredLevel DESC, s.SkillName;";
+
+            List<MostRequiredSkillReport> reportRows = new List<MostRequiredSkillReport>();
+
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+
+            using SqlCommand cmd = new SqlCommand(query, conn);
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                reportRows.Add(new MostRequiredSkillReport(
+                    reader.GetInt32(reader.GetOrdinal("SkillId")),
+                    reader.GetString(reader.GetOrdinal("SkillName")),
+                    reader.GetString(reader.GetOrdinal("Category")),
+                    reader.GetInt32(reader.GetOrdinal("RolesRequiringSkill")),
+                    reader.GetDecimal(reader.GetOrdinal("AvgRequiredLevel")),
+                    reader.GetInt32(reader.GetOrdinal("MaxRequiredLevel"))
+                ));
+            }
+
+            return reportRows;
+        }
     }
 }

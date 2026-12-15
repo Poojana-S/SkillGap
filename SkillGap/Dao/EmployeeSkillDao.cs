@@ -10,15 +10,15 @@ namespace SkillGap.Dao
         {
             using SqlConnection conn = DBConnection.GetConnection();
             conn.Open();
-            return AddEmployeeSkill(employeeSkill, conn, null);
+            return ExecuteAddEmployeeSkill(employeeSkill, conn, null);
         }
 
         public int AddEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction transaction)
         {
-            return AddEmployeeSkill(employeeSkill, conn, (SqlTransaction?)transaction);
+            return ExecuteAddEmployeeSkill(employeeSkill, conn, transaction);
         }
 
-        private int AddEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction? transaction)
+        private int ExecuteAddEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction? transaction)
         {
             const string query = @"
                 INSERT INTO EmployeeSkills (EmployeeId, SkillId, CurrentLevel, LastUpdated)
@@ -65,15 +65,15 @@ namespace SkillGap.Dao
         {
             using SqlConnection conn = DBConnection.GetConnection();
             conn.Open();
-            return GetEmployeeSkill(employeeId, skillId, conn, null);
+            return ExecuteGetEmployeeSkill(employeeId, skillId, conn, null);
         }
 
         public EmployeeSkill? GetEmployeeSkill(int employeeId, int skillId, SqlConnection conn, SqlTransaction transaction)
         {
-            return GetEmployeeSkill(employeeId, skillId, conn, (SqlTransaction?)transaction);
+            return ExecuteGetEmployeeSkill(employeeId, skillId, conn, transaction);
         }
 
-        private EmployeeSkill? GetEmployeeSkill(int employeeId, int skillId, SqlConnection conn, SqlTransaction? transaction)
+        private EmployeeSkill? ExecuteGetEmployeeSkill(int employeeId, int skillId, SqlConnection conn, SqlTransaction? transaction)
         {
             const string query = @"
                 SELECT EmployeeSkillId, EmployeeId, SkillId, CurrentLevel, LastUpdated
@@ -97,15 +97,15 @@ namespace SkillGap.Dao
         {
             using SqlConnection conn = DBConnection.GetConnection();
             conn.Open();
-            return UpdateEmployeeSkill(employeeSkill, conn, null);
+            return ExecuteUpdateEmployeeSkill(employeeSkill, conn, null);
         }
 
         public bool UpdateEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction transaction)
         {
-            return UpdateEmployeeSkill(employeeSkill, conn, (SqlTransaction?)transaction);
+            return ExecuteUpdateEmployeeSkill(employeeSkill, conn, transaction);
         }
 
-        private bool UpdateEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction? transaction)
+        private bool ExecuteUpdateEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction? transaction)
         {
             const string query = @"
                 UPDATE EmployeeSkills

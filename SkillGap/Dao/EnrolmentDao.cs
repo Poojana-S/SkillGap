@@ -79,15 +79,15 @@ namespace SkillGap.Dao
         {
             using SqlConnection conn = DBConnection.GetConnection();
             conn.Open();
-            return GetEnrolmentsByCourseId(courseId, conn, null);
+            return ExecuteGetEnrolmentsByCourseId(courseId, conn, null);
         }
 
         public List<Enrolment> GetEnrolmentsByCourseId(int courseId, SqlConnection conn, SqlTransaction transaction)
         {
-            return GetEnrolmentsByCourseId(courseId, conn, (SqlTransaction?)transaction);
+            return ExecuteGetEnrolmentsByCourseId(courseId, conn, transaction);
         }
 
-        private List<Enrolment> GetEnrolmentsByCourseId(int courseId, SqlConnection conn, SqlTransaction? transaction)
+        private List<Enrolment> ExecuteGetEnrolmentsByCourseId(int courseId, SqlConnection conn, SqlTransaction? transaction)
         {
             const string query = @"
                 SELECT EnrolmentId, EmployeeId, CourseId, Status, EnrolledDate, CompletedDate
@@ -136,15 +136,15 @@ namespace SkillGap.Dao
         {
             using SqlConnection conn = DBConnection.GetConnection();
             conn.Open();
-            return UpdateEnrolmentStatus(enrolmentId, status, completedDate, conn, null);
+            return ExecuteUpdateEnrolmentStatus(enrolmentId, status, completedDate, conn, null);
         }
 
         public bool UpdateEnrolmentStatus(int enrolmentId, string status, DateTime? completedDate, SqlConnection conn, SqlTransaction transaction)
         {
-            return UpdateEnrolmentStatus(enrolmentId, status, completedDate, conn, (SqlTransaction?)transaction);
+            return ExecuteUpdateEnrolmentStatus(enrolmentId, status, completedDate, conn, transaction);
         }
 
-        private bool UpdateEnrolmentStatus(int enrolmentId, string status, DateTime? completedDate, SqlConnection conn, SqlTransaction? transaction)
+        private bool ExecuteUpdateEnrolmentStatus(int enrolmentId, string status, DateTime? completedDate, SqlConnection conn, SqlTransaction? transaction)
         {
             const string query = @"
                 UPDATE Enrolments
@@ -165,15 +165,15 @@ namespace SkillGap.Dao
         {
             using SqlConnection conn = DBConnection.GetConnection();
             conn.Open();
-            return GetEnrolledCountByCourseId(courseId, conn, null);
+            return ExecuteGetEnrolledCountByCourseId(courseId, conn, null);
         }
 
         public int GetEnrolledCountByCourseId(int courseId, SqlConnection conn, SqlTransaction transaction)
         {
-            return GetEnrolledCountByCourseId(courseId, conn, (SqlTransaction?)transaction);
+            return ExecuteGetEnrolledCountByCourseId(courseId, conn, transaction);
         }
 
-        private int GetEnrolledCountByCourseId(int courseId, SqlConnection conn, SqlTransaction? transaction)
+        private int ExecuteGetEnrolledCountByCourseId(int courseId, SqlConnection conn, SqlTransaction? transaction)
         {
             const string query = @"
                 SELECT COUNT(*)

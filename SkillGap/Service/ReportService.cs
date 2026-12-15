@@ -20,5 +20,15 @@ namespace SkillGap.Service
         {
             return _reportDao.GetEmployeeSkillGapReport();
         }
+
+        public List<CourseCompletionReport> GetCourseCompletionReport()
+        {
+            return _reportDao.GetCourseCompletionReport();
+        }
+
+        public List<MostRequiredSkillReport> GetMostRequiredSkillsReport()
+        {
+            return _reportDao.GetMostRequiredSkillsReport();
+        }
     }
 }
