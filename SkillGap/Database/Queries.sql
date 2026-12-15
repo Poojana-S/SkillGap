@@ -259,3 +259,49 @@ BEGIN CATCH
         ROLLBACK TRANSACTION;
     PRINT 'ROLLBACK succeeded (both updates undone): ' + ERROR_MESSAGE();
 END CATCH;
+
+
+-- R1: Skill gap per employee (uses vw_EmployeeSkillGap)
+SELECT
+    EmployeeId,
+    FullName,
+    Department,
+    TargetRoleName,
+    COUNT(SkillId) AS RequiredSkillsCount,
+    SUM(CASE WHEN SkillGap > 0 THEN 1 ELSE 0 END) AS SkillsWithGapCount,
+    SUM(SkillGap) AS TotalGapScore
+FROM vw_EmployeeSkillGap
+GROUP BY EmployeeId, FullName, Department, TargetRoleName
+ORDER BY TotalGapScore DESC, FullName;
+
+-- R2: Completion rate per course (excludes Dropped from active denominator, handles 0 safely)
+SELECT
+    CourseId,
+    CourseTitle,
+    SeatLimit,
+    CompletedCount,
+    EnrolledCount,
+    WaitlistedCount,
+    DroppedCount,
+    CASE
+        WHEN (CompletedCount + EnrolledCount + WaitlistedCount) = 0 THEN CAST(0.00 AS DECIMAL(5,2))
+        ELSE CAST(
+            (CompletedCount * 100.0) / (CompletedCount + EnrolledCount + WaitlistedCount)
+            AS DECIMAL(5,2)
+        )
+    END AS CompletionRatePercent
+FROM vw_CourseCompletionSummary
+ORDER BY CompletionRatePercent DESC, CourseTitle;
+
+-- R3: Skills most required across roles
+SELECT
+    s.SkillId,
+    s.SkillName,
+    s.Category,
+    COUNT(DISTINCT rs.RoleId) AS RolesRequiringSkill,
+    CAST(AVG(CAST(rs.RequiredLevel AS DECIMAL(4,2))) AS DECIMAL(4,2)) AS AvgRequiredLevel,
+    MAX(rs.RequiredLevel) AS MaxRequiredLevel
+FROM Skills s
+INNER JOIN RoleSkills rs ON s.SkillId = rs.SkillId
+GROUP BY s.SkillId, s.SkillName, s.Category
+ORDER BY RolesRequiringSkill DESC, AvgRequiredLevel DESC, s.SkillName;
