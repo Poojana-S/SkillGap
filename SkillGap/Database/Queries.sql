@@ -150,3 +150,42 @@ INSERT INTO Enrolments (EmployeeId, CourseId, Status, EnrolledDate, CompletedDat
 (5, 3, 'Completed',  '2026-10-15', '2026-11-01'),
 (6, 3, 'Enrolled',   '2026-11-14', NULL),
 (6, 4, 'Dropped',    '2026-10-20', NULL);
+
+-- Supports R1 (Skill gap per employee against TargetRoleId)
+CREATE VIEW vw_EmployeeSkillGap AS
+SELECT
+    e.EmployeeId,
+    e.FullName,
+    e.Department,
+    r.RoleId AS TargetRoleId,
+    r.RoleName AS TargetRoleName,
+    s.SkillId,
+    s.SkillName,
+    rs.RequiredLevel,
+    ISNULL(es.CurrentLevel, 0) AS CurrentLevel,
+    CASE
+        WHEN rs.RequiredLevel > ISNULL(es.CurrentLevel, 0)
+        THEN rs.RequiredLevel - ISNULL(es.CurrentLevel, 0)
+        ELSE 0
+    END AS SkillGap
+FROM Employees e
+INNER JOIN Roles r ON e.TargetRoleId = r.RoleId
+INNER JOIN RoleSkills rs ON r.RoleId = rs.RoleId
+INNER JOIN Skills s ON rs.SkillId = s.SkillId
+LEFT JOIN EmployeeSkills es ON e.EmployeeId = es.EmployeeId AND rs.SkillId = es.SkillId;
+
+
+-- Supports R2 (Course enrolment & completion metrics)
+CREATE VIEW vw_CourseCompletionSummary AS
+SELECT
+    c.CourseId,
+    c.CourseTitle,
+    c.SeatLimit,
+    COUNT(en.EnrolmentId) AS TotalEnrolments,
+    SUM(CASE WHEN en.Status = 'Completed'  THEN 1 ELSE 0 END) AS CompletedCount,
+    SUM(CASE WHEN en.Status = 'Enrolled'   THEN 1 ELSE 0 END) AS EnrolledCount,
+    SUM(CASE WHEN en.Status = 'Waitlisted' THEN 1 ELSE 0 END) AS WaitlistedCount,
+    SUM(CASE WHEN en.Status = 'Dropped'    THEN 1 ELSE 0 END) AS DroppedCount
+FROM Courses c
+LEFT JOIN Enrolments en ON c.CourseId = en.CourseId
+GROUP BY c.CourseId, c.CourseTitle, c.SeatLimit;
