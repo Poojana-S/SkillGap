@@ -6,6 +6,7 @@ namespace SkillGap.Dao
 {
     public class EnrolmentDao : IEnrolmentDao
     {
+        #region Enrolment Database Operations
         public int AddEnrolment(Enrolment enrolment)
         {
             const string query = @"
@@ -211,6 +212,9 @@ namespace SkillGap.Dao
 
             return null;
         }
+        #endregion
+
+        #region Mapping Helpers
         private static Enrolment MapReaderToEnrolment(SqlDataReader reader)
         {
             int completedDateOrdinal = reader.GetOrdinal("CompletedDate");
@@ -227,5 +231,6 @@ namespace SkillGap.Dao
                 completedDate
             );
         }
+        #endregion
     }
 }

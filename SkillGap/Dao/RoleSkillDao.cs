@@ -6,6 +6,7 @@ namespace SkillGap.Dao
 {
     public class RoleSkillDao : IRoleSkillDao
     {
+        #region Role-Skill Mapping Operations
         public int AddRoleSkill(RoleSkill roleSkill)
         {
             const string query = @"
@@ -109,7 +110,9 @@ namespace SkillGap.Dao
             int rowsAffected = cmd.ExecuteNonQuery();
             return rowsAffected > 0;
         }
+        #endregion
 
+        #region Mapping Helpers
         private static RoleSkill MapReaderToRoleSkill(SqlDataReader reader)
         {
             return new RoleSkill(
@@ -119,5 +122,6 @@ namespace SkillGap.Dao
                 reader.GetInt32(reader.GetOrdinal("RequiredLevel"))
             );
         }
+        #endregion
     }
 }

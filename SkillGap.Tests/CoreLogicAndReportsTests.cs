@@ -10,6 +10,7 @@ namespace SkillGap.Tests
     [TestFixture]
     public class CoreLogicAndReportsTests
     {
+        #region Fields & Test Setup
         private Mock<IEnrolmentDao> _enrolmentDaoMock = null!;
         private Mock<IEmployeeDao> _employeeDaoMock = null!;
         private Mock<ICourseDao> _courseDaoMock = null!;
@@ -50,7 +51,9 @@ namespace SkillGap.Tests
 
             _reportService = new ReportService(_reportDaoMock.Object);
         }
+        #endregion
 
+        #region Core Logic & Reports Tests (TC05-TC06)
         [Test]
         public void TC05_Lifecycle_DropEnrolledEmployee_ShouldPromoteFirstWaitlisted()
         {
@@ -224,5 +227,6 @@ namespace SkillGap.Tests
             Assert.That(actual[0].AvgRequiredLevel, Is.EqualTo(4.00m));
             _reportDaoMock.Verify(d => d.GetMostRequiredSkillsReport(), Times.Once);
         }
+        #endregion
     }
 }

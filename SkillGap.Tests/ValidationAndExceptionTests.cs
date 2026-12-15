@@ -10,6 +10,7 @@ namespace SkillGap.Tests
     [TestFixture]
     public class ValidationAndExceptionTests
     {
+        #region Fields & Test Setup
         private Mock<IEmployeeDao> _employeeDaoMock = null!;
         private Mock<IRoleDao> _roleDaoMock = null!;
         private Mock<ICourseDao> _courseDaoMock = null!;
@@ -34,7 +35,9 @@ namespace SkillGap.Tests
                 _employeeDaoMock.Object,
                 _roleDaoMock.Object);
         }
+        #endregion
 
+        #region Validation & Exception Tests (TC07-TC08)
         [Test]
         public void TC07_NotFound_GetEmployeeById_WhenMissing_ShouldThrowRecordNotFoundException()
         {
@@ -86,5 +89,6 @@ namespace SkillGap.Tests
 
             _courseDaoMock.Verify(d => d.AddCourse(It.IsAny<Course>()), Times.Never);
         }
+        #endregion
     }
 }

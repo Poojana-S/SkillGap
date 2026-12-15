@@ -5,6 +5,7 @@ namespace SkillGap.Dao
 {
     public interface IEmployeeSkillDao
     {
+        #region Employee-Skill Operations
         int AddEmployeeSkill(EmployeeSkill employeeSkill);
         int AddEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction transaction);
         List<EmployeeSkill> GetEmployeeSkillsByEmployeeId(int employeeId);
@@ -13,5 +14,6 @@ namespace SkillGap.Dao
         bool UpdateEmployeeSkill(EmployeeSkill employeeSkill);
         bool UpdateEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction transaction);
         bool RemoveEmployeeSkill(int employeeId, int skillId);
+        #endregion
     }
 }

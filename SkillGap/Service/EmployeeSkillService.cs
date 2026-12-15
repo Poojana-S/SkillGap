@@ -7,6 +7,7 @@ namespace SkillGap.Service
 {
     public class EmployeeSkillService : IEmployeeSkillService
     {
+        #region Fields & Constructors
         private readonly IEmployeeSkillDao _employeeSkillDao;
         private readonly IEmployeeDao _employeeDao;
         private readonly ISkillDao _skillDao;
@@ -25,7 +26,9 @@ namespace SkillGap.Service
             _employeeDao = employeeDao ?? throw new ArgumentNullException(nameof(employeeDao));
             _skillDao = skillDao ?? throw new ArgumentNullException(nameof(skillDao));
         }
+        #endregion
 
+        #region Employee-Skill Business Operations
         public int AssignInitialSkill(EmployeeSkill employeeSkill)
         {
             if (employeeSkill == null)
@@ -210,5 +213,6 @@ namespace SkillGap.Service
             employeeSkill.LastUpdated = DateTime.Now;
             return _employeeSkillDao.UpdateEmployeeSkill(employeeSkill);
         }
+        #endregion
     }
 }

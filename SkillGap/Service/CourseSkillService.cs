@@ -7,6 +7,7 @@ namespace SkillGap.Service
 {
     public class CourseSkillService : ICourseSkillService
     {
+        #region Fields & Constructors
         private readonly ICourseSkillDao _courseSkillDao;
         private readonly ICourseDao _courseDao;
         private readonly ISkillDao _skillDao;
@@ -25,7 +26,9 @@ namespace SkillGap.Service
             _courseDao = courseDao ?? throw new ArgumentNullException(nameof(courseDao));
             _skillDao = skillDao ?? throw new ArgumentNullException(nameof(skillDao));
         }
+        #endregion
 
+        #region Course-Skill Business Operations
         public int AddCourseSkill(CourseSkill courseSkill)
         {
             if (courseSkill == null)
@@ -152,5 +155,6 @@ namespace SkillGap.Service
 
             return _courseSkillDao.RemoveCourseSkill(courseId, skillId);
         }
+        #endregion
     }
 }

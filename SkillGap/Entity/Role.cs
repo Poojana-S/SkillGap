@@ -2,10 +2,13 @@ namespace SkillGap.Entity
 {
     public class Role
     {
+        #region Private Fields
         private int _roleId;
         private string _roleName = string.Empty;
         private string? _description;
+        #endregion
 
+        #region Constructors
         public Role() { }
 
         public Role(int roleId, string roleName, string? description)
@@ -14,6 +17,9 @@ namespace SkillGap.Entity
             _roleName = roleName;
             _description = description;
         }
+        #endregion
+
+        #region Public Properties
 
         public int RoleId
         {
@@ -32,5 +38,6 @@ namespace SkillGap.Entity
             get { return _description; }
             set { _description = value; }
         }
+        #endregion
     }
 }

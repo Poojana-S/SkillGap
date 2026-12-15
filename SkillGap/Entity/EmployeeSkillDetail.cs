@@ -2,6 +2,7 @@ namespace SkillGap.Entity
 {
     public class EmployeeSkillDetail
     {
+        #region Private Fields
         private int _employeeId;
         private string _employeeName = string.Empty;
         private int _skillId;
@@ -9,7 +10,9 @@ namespace SkillGap.Entity
         private string _category = string.Empty;
         private int _currentLevel;
         private DateTime _lastUpdated;
+        #endregion
 
+        #region Constructors
         public EmployeeSkillDetail() { }
 
         public EmployeeSkillDetail(
@@ -29,6 +32,9 @@ namespace SkillGap.Entity
             _currentLevel = currentLevel;
             _lastUpdated = lastUpdated;
         }
+        #endregion
+
+        #region Public Properties
 
         public int EmployeeId
         {
@@ -71,5 +77,6 @@ namespace SkillGap.Entity
             get { return _lastUpdated; }
             set { _lastUpdated = value; }
         }
+        #endregion
     }
 }

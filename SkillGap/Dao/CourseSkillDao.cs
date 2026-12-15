@@ -6,6 +6,7 @@ namespace SkillGap.Dao
 {
     public class CourseSkillDao : ICourseSkillDao
     {
+        #region Course-Skill Mapping Operations
         public int AddCourseSkill(CourseSkill courseSkill)
         {
             const string query = @"
@@ -115,7 +116,9 @@ namespace SkillGap.Dao
             int rowsAffected = cmd.ExecuteNonQuery();
             return rowsAffected > 0;
         }
+        #endregion
 
+        #region Mapping Helpers
         private static CourseSkill MapReaderToCourseSkill(SqlDataReader reader)
         {
             return new CourseSkill(
@@ -125,5 +128,6 @@ namespace SkillGap.Dao
                 reader.GetInt32(reader.GetOrdinal("TargetLevel"))
             );
         }
+        #endregion
     }
 }

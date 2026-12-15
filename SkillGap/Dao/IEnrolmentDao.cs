@@ -5,6 +5,7 @@ namespace SkillGap.Dao
 {
     public interface IEnrolmentDao
     {
+        #region Enrolment Database Operations
         int AddEnrolment(Enrolment enrolment);
         Enrolment? GetEnrolmentById(int enrolmentId);
         List<Enrolment> GetEnrolmentsByEmployeeId(int employeeId);
@@ -16,5 +17,6 @@ namespace SkillGap.Dao
         int GetEnrolledCountByCourseId(int courseId);
         int GetEnrolledCountByCourseId(int courseId, SqlConnection conn, SqlTransaction transaction);
         Enrolment? GetActiveOrCompletedEnrolment(int employeeId, int courseId);
+        #endregion
     }
 }

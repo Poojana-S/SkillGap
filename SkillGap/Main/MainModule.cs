@@ -5,12 +5,9 @@ using SkillGap.Service;
 
 namespace SkillGap.Main
 {
-    /// <summary>
-    /// Menu-driven console application entry point handling actor selection,
-    /// service orchestration, input parsing, and exception handling.
-    /// </summary>
     public class MainModule
     {
+        #region Fields & Constructors
         private readonly IEmployeeService _employeeService;
         private readonly IRoleService _roleService;
         private readonly ISkillService _skillService;
@@ -60,16 +57,18 @@ namespace SkillGap.Main
             _skillGapService = skillGapService;
             _reportService = reportService;
         }
+        #endregion
 
+        #region Main Menu Loop
         public void Run()
         {
             bool running = true;
 
             while (running)
             {
-                Console.WriteLine("\n==============================================");
-                Console.WriteLine("  Skill-Gap & Upskilling Learning Platform");
-                Console.WriteLine("==============================================");
+                ConsoleColorHelper.WriteHeading("\n==============================================");
+                ConsoleColorHelper.WriteHeading("  Skill-Gap & Upskilling Learning Platform");
+                ConsoleColorHelper.WriteHeading("==============================================");
                 Console.WriteLine("1. Employee / User");
                 Console.WriteLine("2. Manager");
                 Console.WriteLine("3. L&D Admin");
@@ -90,19 +89,18 @@ namespace SkillGap.Main
                         ShowAdminMenu();
                         break;
                     case "4":
-                        Console.WriteLine("\nExiting Skill-Gap & Upskilling Learning Platform. Goodbye!");
+                        ConsoleColorHelper.WriteSuccess("\nExiting Skill-Gap & Upskilling Learning Platform. Goodbye!");
                         running = false;
                         break;
                     default:
-                        Console.WriteLine("Invalid choice. Please enter 1, 2, 3, or 4.");
+                        ConsoleColorHelper.WriteError("Invalid choice. Please enter 1, 2, 3, or 4.");
                         break;
                 }
             }
         }
+        #endregion
 
-        // =====================================================================
-        // 1. EMPLOYEE / USER MENU
-        // =====================================================================
+        #region Employee Menu
         private void ShowEmployeeMenu()
         {
             Employee? currentEmployee = null;
@@ -111,7 +109,7 @@ namespace SkillGap.Main
             while (!back)
             {
                 string headerSuffix = currentEmployee != null ? $" ({currentEmployee.FullName})" : string.Empty;
-                Console.WriteLine($"\n--- Employee / User Menu{headerSuffix} ---");
+                ConsoleColorHelper.WriteHeading($"\n--- Employee / User Menu{headerSuffix} ---");
                 Console.WriteLine("1. View Profile");
                 Console.WriteLine("2. View My Skills");
                 Console.WriteLine("3. View Skill Gap for a Target Role");
@@ -163,27 +161,27 @@ namespace SkillGap.Main
                             break;
                         case "9":
                             currentEmployee = PromptAndLoadEmployee();
-                            Console.WriteLine($"Active employee switched to: {currentEmployee.FullName} (ID: {currentEmployee.EmployeeId})");
+                            ConsoleColorHelper.WriteSuccess($"Active employee switched to: {currentEmployee.FullName} (ID: {currentEmployee.EmployeeId})");
                             break;
                         case "0":
                             back = true;
                             break;
                         default:
-                            Console.WriteLine("Invalid choice. Please try again.");
+                            ConsoleColorHelper.WriteError("Invalid choice. Please try again.");
                             break;
                     }
                 }
                 catch (SkillGapException ex)
                 {
-                    Console.WriteLine($"\n[Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Error] {ex.Message}");
                 }
                 catch (SqlException ex)
                 {
-                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Database Error] {ex.Message}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -193,16 +191,15 @@ namespace SkillGap.Main
             int employeeId = ReadInt("Enter your Employee ID: ");
             return _employeeService.GetEmployeeById(employeeId);
         }
+        #endregion
 
-        // =====================================================================
-        // 2. MANAGER MENU
-        // =====================================================================
+        #region Manager Menu
         private void ShowManagerMenu()
         {
             bool back = false;
             while (!back)
             {
-                Console.WriteLine("\n--- Manager Menu ---");
+                ConsoleColorHelper.WriteHeading("\n--- Manager Menu ---");
                 Console.WriteLine("1. View All Employees");
                 Console.WriteLine("2. View Employee Skills");
                 Console.WriteLine("3. Analyze Employee Skill Gap");
@@ -247,34 +244,33 @@ namespace SkillGap.Main
                             back = true;
                             break;
                         default:
-                            Console.WriteLine("Invalid choice. Please try again.");
+                            ConsoleColorHelper.WriteError("Invalid choice. Please try again.");
                             break;
                     }
                 }
                 catch (SkillGapException ex)
                 {
-                    Console.WriteLine($"\n[Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Error] {ex.Message}");
                 }
                 catch (SqlException ex)
                 {
-                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Database Error] {ex.Message}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
+        #endregion
 
-        // =====================================================================
-        // 3. L&D ADMIN MENU
-        // =====================================================================
+        #region Admin Menu
         private void ShowAdminMenu()
         {
             bool back = false;
             while (!back)
             {
-                Console.WriteLine("\n--- L&D Admin Menu ---");
+                ConsoleColorHelper.WriteHeading("\n--- L&D Admin Menu ---");
                 Console.WriteLine("1. Manage Skills");
                 Console.WriteLine("2. Manage Roles");
                 Console.WriteLine("3. Map Skills to Roles");
@@ -325,34 +321,33 @@ namespace SkillGap.Main
                             back = true;
                             break;
                         default:
-                            Console.WriteLine("Invalid choice. Please try again.");
+                            ConsoleColorHelper.WriteError("Invalid choice. Please try again.");
                             break;
                     }
                 }
                 catch (SkillGapException ex)
                 {
-                    Console.WriteLine($"\n[Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Error] {ex.Message}");
                 }
                 catch (SqlException ex)
                 {
-                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Database Error] {ex.Message}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
+        #endregion
 
-        // =====================================================================
-        // ADMIN SUB-MENUS
-        // =====================================================================
+        #region Admin Sub-Menus
         private void ManageSkillsMenu()
         {
             bool back = false;
             while (!back)
             {
-                Console.WriteLine("\n--- Manage Skills ---");
+                ConsoleColorHelper.WriteHeading("\n--- Manage Skills ---");
                 Console.WriteLine("1. Add Skill");
                 Console.WriteLine("2. View All Skills");
                 Console.WriteLine("3. Update Skill");
@@ -370,7 +365,7 @@ namespace SkillGap.Main
                             string addName = ReadText("Skill Name: ");
                             string addCategory = ReadText("Category: ");
                             int newSkillId = _skillService.AddSkill(new Skill(0, addName, addCategory));
-                            Console.WriteLine($"Skill added successfully with ID: {newSkillId}");
+                            ConsoleColorHelper.WriteSuccess($"Skill added successfully with ID: {newSkillId}");
                             break;
                         case "2":
                             DisplayAllSkills();
@@ -381,33 +376,35 @@ namespace SkillGap.Main
                             string newName = ReadText("New Skill Name: ");
                             string newCategory = ReadText("New Category: ");
                             bool updated = _skillService.UpdateSkill(new Skill(updateId, newName, newCategory));
-                            Console.WriteLine(updated ? "Skill updated successfully." : "Skill was not updated.");
+                            if (updated) ConsoleColorHelper.WriteSuccess("Skill updated successfully.");
+                            else ConsoleColorHelper.WriteError("Skill was not updated.");
                             break;
                         case "4":
                             DisplayAllSkills();
                             int deleteId = ReadInt("Skill ID to delete: ");
                             bool deleted = _skillService.DeleteSkill(deleteId);
-                            Console.WriteLine(deleted ? "Skill deleted successfully." : "Skill could not be deleted.");
+                            if (deleted) ConsoleColorHelper.WriteSuccess("Skill deleted successfully.");
+                            else ConsoleColorHelper.WriteError("Skill could not be deleted.");
                             break;
                         case "0":
                             back = true;
                             break;
                         default:
-                            Console.WriteLine("Invalid choice. Please try again.");
+                            ConsoleColorHelper.WriteError("Invalid choice. Please try again.");
                             break;
                     }
                 }
                 catch (SkillGapException ex)
                 {
-                    Console.WriteLine($"\n[Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Error] {ex.Message}");
                 }
                 catch (SqlException ex)
                 {
-                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Database Error] {ex.Message}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -417,7 +414,7 @@ namespace SkillGap.Main
             bool back = false;
             while (!back)
             {
-                Console.WriteLine("\n--- Manage Roles ---");
+                ConsoleColorHelper.WriteHeading("\n--- Manage Roles ---");
                 Console.WriteLine("1. Add Role");
                 Console.WriteLine("2. View All Roles");
                 Console.WriteLine("3. Update Role");
@@ -435,7 +432,7 @@ namespace SkillGap.Main
                             string addName = ReadText("Role Name: ");
                             string addDesc = ReadText("Description (optional): ");
                             int newRoleId = _roleService.AddRole(new Role(0, addName, addDesc));
-                            Console.WriteLine($"Role added successfully with ID: {newRoleId}");
+                            ConsoleColorHelper.WriteSuccess($"Role added successfully with ID: {newRoleId}");
                             break;
                         case "2":
                             DisplayAllRoles();
@@ -446,33 +443,35 @@ namespace SkillGap.Main
                             string newName = ReadText("New Role Name: ");
                             string newDesc = ReadText("New Description (optional): ");
                             bool updated = _roleService.UpdateRole(new Role(updateId, newName, newDesc));
-                            Console.WriteLine(updated ? "Role updated successfully." : "Role was not updated.");
+                            if (updated) ConsoleColorHelper.WriteSuccess("Role updated successfully.");
+                            else ConsoleColorHelper.WriteError("Role was not updated.");
                             break;
                         case "4":
                             DisplayAllRoles();
                             int deleteId = ReadInt("Role ID to delete: ");
                             bool deleted = _roleService.DeleteRole(deleteId);
-                            Console.WriteLine(deleted ? "Role deleted successfully." : "Role could not be deleted.");
+                            if (deleted) ConsoleColorHelper.WriteSuccess("Role deleted successfully.");
+                            else ConsoleColorHelper.WriteError("Role could not be deleted.");
                             break;
                         case "0":
                             back = true;
                             break;
                         default:
-                            Console.WriteLine("Invalid choice. Please try again.");
+                            ConsoleColorHelper.WriteError("Invalid choice. Please try again.");
                             break;
                     }
                 }
                 catch (SkillGapException ex)
                 {
-                    Console.WriteLine($"\n[Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Error] {ex.Message}");
                 }
                 catch (SqlException ex)
                 {
-                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Database Error] {ex.Message}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -482,7 +481,7 @@ namespace SkillGap.Main
             bool back = false;
             while (!back)
             {
-                Console.WriteLine("\n--- Map Skills to Roles ---");
+                ConsoleColorHelper.WriteHeading("\n--- Map Skills to Roles ---");
                 Console.WriteLine("1. Add Required Skill to Role");
                 Console.WriteLine("2. View Required Skills for a Role");
                 Console.WriteLine("3. Update Required Skill Level");
@@ -503,7 +502,7 @@ namespace SkillGap.Main
                             int addSkillId = ReadInt("Skill ID: ");
                             int addLevel = ReadInt("Required Level (1-5): ");
                             int id = _roleSkillService.AddRoleSkill(new RoleSkill(0, addRoleId, addSkillId, addLevel));
-                            Console.WriteLine($"Role-skill requirement mapped with ID: {id}");
+                            ConsoleColorHelper.WriteSuccess($"Role-skill requirement mapped with ID: {id}");
                             break;
                         case "2":
                             DisplayAllRoles();
@@ -517,7 +516,8 @@ namespace SkillGap.Main
                             int updateSkillId = ReadInt("Skill ID to update: ");
                             int newLevel = ReadInt("New Required Level (1-5): ");
                             bool updated = _roleSkillService.UpdateRoleSkill(new RoleSkill(0, updateRoleId, updateSkillId, newLevel));
-                            Console.WriteLine(updated ? "Required skill level updated." : "Mapping was not updated.");
+                            if (updated) ConsoleColorHelper.WriteSuccess("Required skill level updated.");
+                            else ConsoleColorHelper.WriteError("Mapping was not updated.");
                             break;
                         case "4":
                             DisplayAllRoles();
@@ -525,27 +525,28 @@ namespace SkillGap.Main
                             DisplayRoleSkillRequirements(removeRoleId);
                             int removeSkillId = ReadInt("Skill ID to remove: ");
                             bool removed = _roleSkillService.RemoveRoleSkill(removeRoleId, removeSkillId);
-                            Console.WriteLine(removed ? "Skill requirement removed." : "Mapping was not removed.");
+                            if (removed) ConsoleColorHelper.WriteSuccess("Skill requirement removed.");
+                            else ConsoleColorHelper.WriteError("Mapping was not removed.");
                             break;
                         case "0":
                             back = true;
                             break;
                         default:
-                            Console.WriteLine("Invalid choice. Please try again.");
+                            ConsoleColorHelper.WriteError("Invalid choice. Please try again.");
                             break;
                     }
                 }
                 catch (SkillGapException ex)
                 {
-                    Console.WriteLine($"\n[Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Error] {ex.Message}");
                 }
                 catch (SqlException ex)
                 {
-                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Database Error] {ex.Message}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -555,7 +556,7 @@ namespace SkillGap.Main
             bool back = false;
             while (!back)
             {
-                Console.WriteLine("\n--- Manage Courses ---");
+                ConsoleColorHelper.WriteHeading("\n--- Manage Courses ---");
                 Console.WriteLine("1. Add Course");
                 Console.WriteLine("2. View All Courses");
                 Console.WriteLine("3. Update Course");
@@ -575,7 +576,7 @@ namespace SkillGap.Main
                             int addDuration = ReadInt("Duration (Hours): ");
                             decimal addFee = ReadDecimal("Course Fee: ");
                             int newCourseId = _courseService.AddCourse(new Course(0, addTitle, addSeatLimit, addDuration, addFee));
-                            Console.WriteLine($"Course added successfully with ID: {newCourseId}");
+                            ConsoleColorHelper.WriteSuccess($"Course added successfully with ID: {newCourseId}");
                             break;
                         case "2":
                             DisplayAllCourses();
@@ -588,33 +589,35 @@ namespace SkillGap.Main
                             int newDuration = ReadInt("New Duration (Hours): ");
                             decimal newFee = ReadDecimal("New Course Fee: ");
                             bool updated = _courseService.UpdateCourse(new Course(updateId, newTitle, newSeatLimit, newDuration, newFee));
-                            Console.WriteLine(updated ? "Course updated successfully." : "Course was not updated.");
+                            if (updated) ConsoleColorHelper.WriteSuccess("Course updated successfully.");
+                            else ConsoleColorHelper.WriteError("Course was not updated.");
                             break;
                         case "4":
                             DisplayAllCourses();
                             int deleteId = ReadInt("Course ID to delete: ");
                             bool deleted = _courseService.DeleteCourse(deleteId);
-                            Console.WriteLine(deleted ? "Course deleted successfully." : "Course could not be deleted.");
+                            if (deleted) ConsoleColorHelper.WriteSuccess("Course deleted successfully.");
+                            else ConsoleColorHelper.WriteError("Course could not be deleted.");
                             break;
                         case "0":
                             back = true;
                             break;
                         default:
-                            Console.WriteLine("Invalid choice. Please try again.");
+                            ConsoleColorHelper.WriteError("Invalid choice. Please try again.");
                             break;
                     }
                 }
                 catch (SkillGapException ex)
                 {
-                    Console.WriteLine($"\n[Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Error] {ex.Message}");
                 }
                 catch (SqlException ex)
                 {
-                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Database Error] {ex.Message}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -624,7 +627,7 @@ namespace SkillGap.Main
             bool back = false;
             while (!back)
             {
-                Console.WriteLine("\n--- Map Courses to Skills ---");
+                ConsoleColorHelper.WriteHeading("\n--- Map Courses to Skills ---");
                 Console.WriteLine("1. Map Skill to Course");
                 Console.WriteLine("2. View Skills Covered by a Course");
                 Console.WriteLine("3. Remove Course-Skill Mapping");
@@ -644,7 +647,7 @@ namespace SkillGap.Main
                             int addSkillId = ReadInt("Skill ID: ");
                             int targetLevel = ReadInt("Target Skill Level Taught (1-5): ");
                             int id = _courseSkillService.AddCourseSkill(new CourseSkill(0, addCourseId, addSkillId, targetLevel));
-                            Console.WriteLine($"Course-skill mapping created with ID: {id}");
+                            ConsoleColorHelper.WriteSuccess($"Course-skill mapping created with ID: {id}");
                             break;
                         case "2":
                             DisplayAllCourses();
@@ -657,27 +660,28 @@ namespace SkillGap.Main
                             DisplayCourseMappedSkills(removeCourseId);
                             int removeSkillId = ReadInt("Skill ID to remove: ");
                             bool removed = _courseSkillService.RemoveCourseSkill(removeCourseId, removeSkillId);
-                            Console.WriteLine(removed ? "Course-skill mapping removed." : "Mapping was not removed.");
+                            if (removed) ConsoleColorHelper.WriteSuccess("Course-skill mapping removed.");
+                            else ConsoleColorHelper.WriteError("Mapping was not removed.");
                             break;
                         case "0":
                             back = true;
                             break;
                         default:
-                            Console.WriteLine("Invalid choice. Please try again.");
+                            ConsoleColorHelper.WriteError("Invalid choice. Please try again.");
                             break;
                     }
                 }
                 catch (SkillGapException ex)
                 {
-                    Console.WriteLine($"\n[Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Error] {ex.Message}");
                 }
                 catch (SqlException ex)
                 {
-                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Database Error] {ex.Message}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -687,7 +691,7 @@ namespace SkillGap.Main
             bool back = false;
             while (!back)
             {
-                Console.WriteLine("\n--- View & Manage Employees ---");
+                ConsoleColorHelper.WriteHeading("\n--- View & Manage Employees ---");
                 Console.WriteLine("1. View All Employees");
                 Console.WriteLine("2. Add Employee");
                 Console.WriteLine("3. Update Employee");
@@ -713,7 +717,7 @@ namespace SkillGap.Main
                             DisplayAllRoles();
                             int? addRoleId = ReadOptionalInt("Target Role ID (press Enter to skip): ");
                             int newEmpId = _employeeService.AddEmployee(new Employee(0, addName, addEmail, addDept, addRoleId));
-                            Console.WriteLine($"Employee added successfully with ID: {newEmpId}");
+                            ConsoleColorHelper.WriteSuccess($"Employee added successfully with ID: {newEmpId}");
                             break;
                         case "3":
                             DisplayAllEmployees();
@@ -724,7 +728,8 @@ namespace SkillGap.Main
                             DisplayAllRoles();
                             int? newRoleId = ReadOptionalInt("New Target Role ID (press Enter to clear): ");
                             bool updated = _employeeService.UpdateEmployee(new Employee(updateId, newName, newEmail, newDept, newRoleId));
-                            Console.WriteLine(updated ? "Employee updated successfully." : "Employee was not updated.");
+                            if (updated) ConsoleColorHelper.WriteSuccess("Employee updated successfully.");
+                            else ConsoleColorHelper.WriteError("Employee was not updated.");
                             break;
                         case "4":
                             DisplayAllEmployees();
@@ -734,7 +739,7 @@ namespace SkillGap.Main
                             int assignLevel = ReadInt("Initial Skill Level (1-5): ");
                             int empSkillId = _employeeSkillService.AssignInitialSkill(
                                 new EmployeeSkill(0, assignEmpId, assignSkillId, assignLevel, DateTime.Now));
-                            Console.WriteLine($"Initial skill assigned with ID: {empSkillId}");
+                            ConsoleColorHelper.WriteSuccess($"Initial skill assigned with ID: {empSkillId}");
                             break;
                         case "5":
                             DisplayAllEmployees();
@@ -745,33 +750,35 @@ namespace SkillGap.Main
                             bool skillUpdated = _employeeSkillService.UpdateEmployeeSkill(
                                 new EmployeeSkill(0, editEmpId, editSkillId, editLevel, DateTime.Now),
                                 isFromCourseCompletion: false);
-                            Console.WriteLine(skillUpdated ? "Employee skill updated." : "No changes made.");
+                            if (skillUpdated) ConsoleColorHelper.WriteSuccess("Employee skill updated.");
+                            else Console.WriteLine("No changes made.");
                             break;
                         case "6":
                             DisplayAllEmployees();
                             int deleteId = ReadInt("Employee ID to delete: ");
                             bool deleted = _employeeService.DeleteEmployee(deleteId);
-                            Console.WriteLine(deleted ? "Employee deleted successfully." : "Employee could not be deleted.");
+                            if (deleted) ConsoleColorHelper.WriteSuccess("Employee deleted successfully.");
+                            else ConsoleColorHelper.WriteError("Employee could not be deleted.");
                             break;
                         case "0":
                             back = true;
                             break;
                         default:
-                            Console.WriteLine("Invalid choice. Please try again.");
+                            ConsoleColorHelper.WriteError("Invalid choice. Please try again.");
                             break;
                     }
                 }
                 catch (SkillGapException ex)
                 {
-                    Console.WriteLine($"\n[Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Error] {ex.Message}");
                 }
                 catch (SqlException ex)
                 {
-                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Database Error] {ex.Message}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
@@ -781,7 +788,7 @@ namespace SkillGap.Main
             bool back = false;
             while (!back)
             {
-                Console.WriteLine("\n--- View Enrolments ---");
+                ConsoleColorHelper.WriteHeading("\n--- View Enrolments ---");
                 Console.WriteLine("1. View All Enrolments");
                 Console.WriteLine("2. View Enrolments by Course");
                 Console.WriteLine("3. View Waitlisted Enrolments for a Course");
@@ -813,36 +820,41 @@ namespace SkillGap.Main
                             int promoteCourseId = ReadInt("Course ID: ");
                             PrintEnrolmentList(_enrolmentService.GetWaitlistedEnrolmentsByCourseId(promoteCourseId), $"Waitlist for Course ID {promoteCourseId}");
                             Enrolment? promoted = _enrolmentService.PromoteNextWaitlisted(promoteCourseId);
-                            Console.WriteLine(promoted != null
-                                ? $"Promoted Enrolment ID {promoted.EnrolmentId} (Employee ID {promoted.EmployeeId}) to Enrolled."
-                                : "No waitlisted employees found for this course.");
+                            if (promoted != null)
+                            {
+                                ConsoleColorHelper.WriteSuccess(
+                                    $"Promoted Enrolment ID {promoted.EnrolmentId} (Employee ID {promoted.EmployeeId}) to Enrolled.");
+                            }
+                            else
+                            {
+                                Console.WriteLine("No waitlisted employees found for this course.");
+                            }
                             break;
                         case "0":
                             back = true;
                             break;
                         default:
-                            Console.WriteLine("Invalid choice. Please try again.");
+                            ConsoleColorHelper.WriteError("Invalid choice. Please try again.");
                             break;
                     }
                 }
                 catch (SkillGapException ex)
                 {
-                    Console.WriteLine($"\n[Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Error] {ex.Message}");
                 }
                 catch (SqlException ex)
                 {
-                    Console.WriteLine($"\n[Database Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Database Error] {ex.Message}");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"\n[Unexpected Error] {ex.Message}");
+                    ConsoleColorHelper.WriteError($"\n[Unexpected Error] {ex.Message}");
                 }
             }
         }
+        #endregion
 
-        // =====================================================================
-        // SHARED WORKFLOW & DISPLAY METHODS
-        // =====================================================================
+        #region Display & Workflow Helpers
         private void DisplayEmployeeProfile(int employeeId)
         {
             Employee emp = _employeeService.GetEmployeeById(employeeId);
@@ -853,7 +865,7 @@ namespace SkillGap.Main
                 targetRoleDisplay = $"{role.RoleName} (ID: {role.RoleId})";
             }
 
-            Console.WriteLine("\n=== Employee Profile ===");
+            ConsoleColorHelper.WriteHeading("\n=== Employee Profile ===");
             Console.WriteLine($"Employee ID : {emp.EmployeeId}");
             Console.WriteLine($"Full Name   : {emp.FullName}");
             Console.WriteLine($"Email       : {emp.Email}");
@@ -864,7 +876,7 @@ namespace SkillGap.Main
         private void DisplayEmployeeSkills(int employeeId)
         {
             List<EmployeeSkillDetail> skills = _skillGapService.GetEmployeeCurrentSkills(employeeId);
-            Console.WriteLine($"\n=== Current Skills (Employee ID {employeeId}) ===");
+            ConsoleColorHelper.WriteHeading($"\n=== Current Skills (Employee ID {employeeId}) ===");
             if (skills.Count == 0)
             {
                 Console.WriteLine("No skills recorded for this employee yet.");
@@ -883,7 +895,7 @@ namespace SkillGap.Main
         private void DisplayRoleSkillRequirements(int roleId)
         {
             List<RoleSkillDetail> details = _skillGapService.GetRequiredSkillsForRole(roleId);
-            Console.WriteLine($"\nRequired Skills for Role ID {roleId}:");
+            ConsoleColorHelper.WriteHeading($"\nRequired Skills for Role ID {roleId}:");
             if (details.Count == 0)
             {
                 Console.WriteLine("No skills mapped to this role yet.");
@@ -899,7 +911,7 @@ namespace SkillGap.Main
         private void DisplayCourseMappedSkills(int courseId)
         {
             List<CourseSkill> mappings = _courseSkillService.GetCourseSkillsByCourseId(courseId);
-            Console.WriteLine($"\nSkills mapped to Course ID {courseId}:");
+            ConsoleColorHelper.WriteHeading($"\nSkills mapped to Course ID {courseId}:");
             if (mappings.Count == 0)
             {
                 Console.WriteLine("No skills mapped to this course yet.");
@@ -919,7 +931,7 @@ namespace SkillGap.Main
             int targetRoleId = ReadInt("Enter Target Role ID: ");
             SkillGapAnalysisResult result = _skillGapService.AnalyzeSkillGap(employeeId, targetRoleId);
 
-            Console.WriteLine($"\n=== Skill Gap Analysis: {result.EmployeeName} -> {result.TargetRoleName} ===");
+            ConsoleColorHelper.WriteHeading($"\n=== Skill Gap Analysis: {result.EmployeeName} -> {result.TargetRoleName} ===");
             if (result.SkillDetails.Count == 0)
             {
                 Console.WriteLine("No required skills are mapped for this target role yet.");
@@ -939,7 +951,7 @@ namespace SkillGap.Main
 
             if (result.SkillsNeedingImprovement.Count == 0)
             {
-                Console.WriteLine("No skill gaps! Employee meets or exceeds all requirements for this role.");
+                ConsoleColorHelper.WriteSuccess("No skill gaps! Employee meets or exceeds all requirements for this role.");
             }
             else
             {
@@ -964,7 +976,7 @@ namespace SkillGap.Main
             DisplayAllCourses();
             int courseId = ReadInt("Enter Course ID to enrol in: ");
             Enrolment enrolment = _enrolmentService.EnrolEmployee(employeeId, courseId);
-            Console.WriteLine(
+            ConsoleColorHelper.WriteSuccess(
                 $"Enrolment created! Enrolment ID: {enrolment.EnrolmentId} | Status: {enrolment.Status}");
         }
 
@@ -1000,9 +1012,15 @@ namespace SkillGap.Main
             }
 
             bool dropped = _enrolmentService.DropEnrolment(enrolmentId);
-            Console.WriteLine(dropped
-                ? "Enrolment dropped successfully (any open seat automatically promotes the next waitlisted employee)."
-                : "Enrolment could not be dropped.");
+            if (dropped)
+            {
+                ConsoleColorHelper.WriteSuccess(
+                    "Enrolment dropped successfully (any open seat automatically promotes the next waitlisted employee).");
+            }
+            else
+            {
+                ConsoleColorHelper.WriteError("Enrolment could not be dropped.");
+            }
         }
 
         private void MarkCourseCompletionAction()
@@ -1010,15 +1028,20 @@ namespace SkillGap.Main
             PrintEnrolmentList(_enrolmentService.GetAllEnrolments(), "Current Enrolments");
             int enrolmentId = ReadInt("Enter Enrolment ID to mark as Completed: ");
             bool completed = _enrolmentService.MarkCourseCompleted(enrolmentId);
-            Console.WriteLine(completed
-                ? "Course marked as Completed and employee skill levels upgraded!"
-                : "Course completion could not be recorded.");
+            if (completed)
+            {
+                ConsoleColorHelper.WriteSuccess("Course marked as Completed and employee skill levels upgraded!");
+            }
+            else
+            {
+                ConsoleColorHelper.WriteError("Course completion could not be recorded.");
+            }
         }
 
         private void DisplayAllEmployees()
         {
             List<Employee> employees = _employeeService.GetAllEmployees();
-            Console.WriteLine("\n=== All Employees ===");
+            ConsoleColorHelper.WriteHeading("\n=== All Employees ===");
             if (employees.Count == 0)
             {
                 Console.WriteLine("No employees found.");
@@ -1037,7 +1060,7 @@ namespace SkillGap.Main
         private void DisplayAllRoles()
         {
             List<Role> roles = _roleService.GetAllRoles();
-            Console.WriteLine("\n=== Roles ===");
+            ConsoleColorHelper.WriteHeading("\n=== Roles ===");
             if (roles.Count == 0)
             {
                 Console.WriteLine("No roles found.");
@@ -1053,7 +1076,7 @@ namespace SkillGap.Main
         private void DisplayAllSkills()
         {
             List<Skill> skills = _skillService.GetAllSkills();
-            Console.WriteLine("\n=== Skills ===");
+            ConsoleColorHelper.WriteHeading("\n=== Skills ===");
             if (skills.Count == 0)
             {
                 Console.WriteLine("No skills found.");
@@ -1073,7 +1096,7 @@ namespace SkillGap.Main
 
         private static void PrintCourseList(List<Course> courses, string heading, string emptyMessage)
         {
-            Console.WriteLine($"\n=== {heading} ===");
+            ConsoleColorHelper.WriteHeading($"\n=== {heading} ===");
             if (courses.Count == 0)
             {
                 Console.WriteLine(emptyMessage);
@@ -1090,7 +1113,7 @@ namespace SkillGap.Main
 
         private void PrintEnrolmentList(List<Enrolment> enrolments, string heading)
         {
-            Console.WriteLine($"\n=== {heading} ===");
+            ConsoleColorHelper.WriteHeading($"\n=== {heading} ===");
             if (enrolments.Count == 0)
             {
                 Console.WriteLine("No enrolment records found.");
@@ -1106,7 +1129,9 @@ namespace SkillGap.Main
                     $"{e.EnrolmentId,-4} {e.EmployeeId,-6} {e.CourseId,-9} {e.Status,-12} {e.EnrolledDate:yyyy-MM-dd}   {completedText,-12}");
             }
         }
+        #endregion
 
+        #region Input Helpers
         private static int ReadInt(string prompt)
         {
             while (true)
@@ -1118,7 +1143,7 @@ namespace SkillGap.Main
                     return value;
                 }
 
-                Console.WriteLine("Invalid number. Please enter a valid integer.");
+                ConsoleColorHelper.WriteError("Invalid number. Please enter a valid integer.");
             }
         }
 
@@ -1138,7 +1163,7 @@ namespace SkillGap.Main
                     return value;
                 }
 
-                Console.WriteLine("Invalid number. Enter a valid integer or press Enter to skip.");
+                ConsoleColorHelper.WriteError("Invalid number. Enter a valid integer or press Enter to skip.");
             }
         }
 
@@ -1153,7 +1178,7 @@ namespace SkillGap.Main
                     return value;
                 }
 
-                Console.WriteLine("Invalid amount. Please enter a valid decimal number.");
+                ConsoleColorHelper.WriteError("Invalid amount. Please enter a valid decimal number.");
             }
         }
 
@@ -1162,5 +1187,6 @@ namespace SkillGap.Main
             Console.Write(prompt);
             return Console.ReadLine()?.Trim() ?? string.Empty;
         }
+        #endregion
     }
 }

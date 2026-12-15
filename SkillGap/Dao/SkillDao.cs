@@ -6,6 +6,7 @@ namespace SkillGap.Dao
 {
     public class SkillDao : ISkillDao
     {
+        #region CRUD Operations
         public int AddSkill(Skill skill)
         {
             const string query = @"
@@ -105,6 +106,9 @@ namespace SkillGap.Dao
             int rowsAffected = cmd.ExecuteNonQuery();
             return rowsAffected > 0;
         }
+        #endregion
+
+        #region Mapping Helpers
         private static Skill MapReaderToSkill(SqlDataReader reader)
         {
             return new Skill(
@@ -113,5 +117,6 @@ namespace SkillGap.Dao
                 reader.GetString(reader.GetOrdinal("Category"))
             );
         }
+        #endregion
     }
 }

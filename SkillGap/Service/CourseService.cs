@@ -7,6 +7,7 @@ namespace SkillGap.Service
 {
     public class CourseService : ICourseService
     {
+        #region Fields & Constructors
         private readonly ICourseDao _courseDao;
 
         public CourseService() : this(new CourseDao())
@@ -17,7 +18,9 @@ namespace SkillGap.Service
         {
             _courseDao = courseDao ?? throw new ArgumentNullException(nameof(courseDao));
         }
+        #endregion
 
+        #region Course Business Operations
         public int AddCourse(Course course)
         {
             if (course == null)
@@ -193,5 +196,6 @@ namespace SkillGap.Service
         {
             return _courseDao.GetAvailableCourses();
         }
+        #endregion
     }
 }

@@ -2,12 +2,15 @@ namespace SkillGap.Entity
 {
     public class Employee
     {
+        #region Private Fields
         private int _employeeId;
         private string _fullName = string.Empty;
         private string _email = string.Empty;
         private string _department = string.Empty;
         private int? _targetRoleId;
+        #endregion
 
+        #region Constructors
         public Employee() { }
 
         public Employee(int employeeId, string fullName, string email, string department, int? targetRoleId)
@@ -18,6 +21,9 @@ namespace SkillGap.Entity
             _department = department;
             _targetRoleId = targetRoleId;
         }
+        #endregion
+
+        #region Public Properties
 
         public int EmployeeId
         {
@@ -48,5 +54,6 @@ namespace SkillGap.Entity
             get { return _targetRoleId; }
             set { _targetRoleId = value; }
         }
+        #endregion
     }
 }

@@ -6,6 +6,7 @@ namespace SkillGap.Dao
 {
     public class ReportDao : IReportDao
     {
+        #region Report Queries
         public List<EmployeeSkillGapReport> GetEmployeeSkillGapReport()
         {
             const string query = @"
@@ -128,5 +129,6 @@ namespace SkillGap.Dao
 
             return reportRows;
         }
+        #endregion
     }
 }

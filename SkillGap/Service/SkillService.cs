@@ -7,6 +7,7 @@ namespace SkillGap.Service
 {
     public class SkillService : ISkillService
     {
+        #region Fields & Constructors
         private readonly ISkillDao _skillDao;
 
         public SkillService() : this(new SkillDao())
@@ -17,7 +18,9 @@ namespace SkillGap.Service
         {
             _skillDao = skillDao ?? throw new ArgumentNullException(nameof(skillDao));
         }
+        #endregion
 
+        #region Skill Business Operations
         public int AddSkill(Skill skill)
         {
             if (skill == null)
@@ -180,5 +183,6 @@ namespace SkillGap.Service
                     ex);
             }
         }
+        #endregion
     }
 }

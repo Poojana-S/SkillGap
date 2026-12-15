@@ -2,13 +2,16 @@ namespace SkillGap.Entity
 {
     public class MostRequiredSkillReport
     {
+        #region Private Fields
         private int _skillId;
         private string _skillName = string.Empty;
         private string _category = string.Empty;
         private int _rolesRequiringSkill;
         private decimal _avgRequiredLevel;
         private int _maxRequiredLevel;
+        #endregion
 
+        #region Constructors
         public MostRequiredSkillReport() { }
 
         public MostRequiredSkillReport(
@@ -26,6 +29,9 @@ namespace SkillGap.Entity
             _avgRequiredLevel = avgRequiredLevel;
             _maxRequiredLevel = maxRequiredLevel;
         }
+        #endregion
+
+        #region Public Properties
 
         public int SkillId
         {
@@ -62,5 +68,6 @@ namespace SkillGap.Entity
             get { return _maxRequiredLevel; }
             set { _maxRequiredLevel = value; }
         }
+        #endregion
     }
 }

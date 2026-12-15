@@ -4,9 +4,10 @@ namespace SkillGap.Main
 {
     public static class ReportPrinter
     {
+        #region Report Formatting Methods
         public static void PrintEmployeeSkillGapReport(List<EmployeeSkillGapReport> rows)
         {
-            Console.WriteLine("\n=== R1: Skill Gap Report Per Employee ===");
+            ConsoleColorHelper.WriteHeading("\n=== R1: Skill Gap Report Per Employee ===");
 
             if (rows == null || rows.Count == 0)
             {
@@ -27,7 +28,7 @@ namespace SkillGap.Main
 
         public static void PrintCourseCompletionReport(List<CourseCompletionReport> rows)
         {
-            Console.WriteLine("\n=== R2: Course Completion Rate Report ===");
+            ConsoleColorHelper.WriteHeading("\n=== R2: Course Completion Rate Report ===");
 
             if (rows == null || rows.Count == 0)
             {
@@ -48,7 +49,7 @@ namespace SkillGap.Main
 
         public static void PrintMostRequiredSkillsReport(List<MostRequiredSkillReport> rows)
         {
-            Console.WriteLine("\n=== R3: Most Required Skills Across Roles ===");
+            ConsoleColorHelper.WriteHeading("\n=== R3: Most Required Skills Across Roles ===");
 
             if (rows == null || rows.Count == 0)
             {
@@ -66,5 +67,6 @@ namespace SkillGap.Main
                     $"{row.SkillId,-4} {row.SkillName,-25} {row.Category,-15} {row.RolesRequiringSkill,-6} {row.AvgRequiredLevel,7:F2} {row.MaxRequiredLevel,7}");
             }
         }
+        #endregion
     }
 }

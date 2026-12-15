@@ -2,6 +2,7 @@ namespace SkillGap.Entity
 {
     public class SkillGapAnalysisResult
     {
+        #region Private Fields
         private int _employeeId;
         private string _employeeName = string.Empty;
         private int _targetRoleId;
@@ -9,7 +10,9 @@ namespace SkillGap.Entity
         private List<SkillGapDetail> _skillDetails = new List<SkillGapDetail>();
         private List<SkillGapDetail> _skillsNeedingImprovement = new List<SkillGapDetail>();
         private int _totalGapScore;
+        #endregion
 
+        #region Constructors
         public SkillGapAnalysisResult() { }
 
         public SkillGapAnalysisResult(
@@ -29,6 +32,9 @@ namespace SkillGap.Entity
             _skillsNeedingImprovement = skillsNeedingImprovement ?? new List<SkillGapDetail>();
             _totalGapScore = totalGapScore;
         }
+        #endregion
+
+        #region Public Properties
 
         public int EmployeeId
         {
@@ -71,5 +77,6 @@ namespace SkillGap.Entity
             get { return _totalGapScore; }
             set { _totalGapScore = value; }
         }
+        #endregion
     }
 }

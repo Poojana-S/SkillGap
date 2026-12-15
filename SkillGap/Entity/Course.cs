@@ -2,12 +2,15 @@ namespace SkillGap.Entity
 {
     public class Course
     {
+        #region Private Fields
         private int _courseId;
         private string _courseTitle = string.Empty;
         private int _seatLimit;
         private int _durationHours;
         private decimal _courseFee;
+        #endregion
 
+        #region Constructors
         public Course() { }
 
         public Course(int courseId, string courseTitle, int seatLimit, int durationHours, decimal courseFee)
@@ -18,6 +21,9 @@ namespace SkillGap.Entity
             _durationHours = durationHours;
             _courseFee = courseFee;
         }
+        #endregion
+
+        #region Public Properties
 
         public int CourseId
         {
@@ -48,5 +54,6 @@ namespace SkillGap.Entity
             get { return _courseFee; }
             set { _courseFee = value; }
         }
+        #endregion
     }
 }

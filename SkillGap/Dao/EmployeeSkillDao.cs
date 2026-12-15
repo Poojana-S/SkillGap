@@ -6,6 +6,7 @@ namespace SkillGap.Dao
 {
     public class EmployeeSkillDao : IEmployeeSkillDao
     {
+        #region Employee-Skill Operations
         public int AddEmployeeSkill(EmployeeSkill employeeSkill)
         {
             using SqlConnection conn = DBConnection.GetConnection();
@@ -139,7 +140,9 @@ namespace SkillGap.Dao
             int rowsAffected = cmd.ExecuteNonQuery();
             return rowsAffected > 0;
         }
+        #endregion
 
+        #region Mapping Helpers
         private static EmployeeSkill MapReaderToEmployeeSkill(SqlDataReader reader)
         {
             return new EmployeeSkill(
@@ -150,5 +153,6 @@ namespace SkillGap.Dao
                 reader.GetDateTime(reader.GetOrdinal("LastUpdated"))
             );
         }
+        #endregion
     }
 }

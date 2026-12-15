@@ -6,6 +6,7 @@ namespace SkillGap.Dao
 {
     public class SkillGapDao : ISkillGapDao
     {
+        #region Skill-Gap Data Retrieval
         public List<RoleSkillDetail> GetRequiredSkillsForRole(int roleId)
         {
             const string query = @"
@@ -138,5 +139,6 @@ namespace SkillGap.Dao
 
             return results;
         }
+        #endregion
     }
 }

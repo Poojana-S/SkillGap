@@ -6,6 +6,7 @@ namespace SkillGap.Dao
 {
     public class RoleDao : IRoleDao
     {
+        #region CRUD Operations
         public int AddRole(Role role)
         {
             const string query = @"
@@ -105,7 +106,9 @@ namespace SkillGap.Dao
             int rowsAffected = cmd.ExecuteNonQuery();
             return rowsAffected > 0;
         }
+        #endregion
 
+        #region Mapping Helpers
         private static Role MapReaderToRole(SqlDataReader reader)
         {
             int descriptionOrdinal = reader.GetOrdinal("Description");
@@ -119,5 +122,6 @@ namespace SkillGap.Dao
                 description
             );
         }
+        #endregion
     }
 }

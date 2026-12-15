@@ -6,6 +6,7 @@ namespace SkillGap.Dao
 {
     public class CourseDao : ICourseDao
     {
+        #region Course CRUD Operations
         public int AddCourse(Course course)
         {
             const string query = @"
@@ -138,7 +139,9 @@ namespace SkillGap.Dao
 
             return availableCourses;
         }
+        #endregion
 
+        #region Mapping Helpers
         private static Course MapReaderToCourse(SqlDataReader reader)
         {
             return new Course(
@@ -149,5 +152,6 @@ namespace SkillGap.Dao
                 reader.GetDecimal(reader.GetOrdinal("CourseFee"))
             );
         }
+        #endregion
     }
 }

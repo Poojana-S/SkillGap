@@ -8,6 +8,7 @@ namespace SkillGap.Service
 {
     public class EmployeeService : IEmployeeService
     {
+        #region Fields & Constructors
         private readonly IEmployeeDao _employeeDao;
 
         public EmployeeService() : this(new EmployeeDao())
@@ -18,7 +19,9 @@ namespace SkillGap.Service
         {
             _employeeDao = employeeDao ?? throw new ArgumentNullException(nameof(employeeDao));
         }
+        #endregion
 
+        #region Employee Business Operations
         public int AddEmployee(Employee employee)
         {
             if (employee == null)
@@ -215,5 +218,6 @@ namespace SkillGap.Service
                     ex);
             }
         }
+        #endregion
     }
 }

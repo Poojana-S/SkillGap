@@ -6,6 +6,7 @@ namespace SkillGap.Dao
 {
     public class EmployeeDao : IEmployeeDao
     {
+        #region CRUD Operations
         public int AddEmployee(Employee employee)
         {
             const string query = @"
@@ -111,7 +112,9 @@ namespace SkillGap.Dao
             int rowsAffected = cmd.ExecuteNonQuery();
             return rowsAffected > 0;
         }
+        #endregion
 
+        #region Mapping Helpers
         private static Employee MapReaderToEmployee(SqlDataReader reader)
         {
             int targetRoleOrdinal = reader.GetOrdinal("TargetRoleId");
@@ -127,5 +130,6 @@ namespace SkillGap.Dao
                 targetRoleId
             );
         }
+        #endregion
     }
 }

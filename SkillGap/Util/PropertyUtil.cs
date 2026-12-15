@@ -4,6 +4,7 @@ namespace SkillGap.Util
 {
     public class PropertyUtil
     {
+        #region Configuration Helpers
         public static string GetPropertyString()
         {
             IConfiguration configuration = new ConfigurationBuilder()
@@ -18,5 +19,6 @@ namespace SkillGap.Util
             }
             return connectionString;
         }
+        #endregion
     }
 }

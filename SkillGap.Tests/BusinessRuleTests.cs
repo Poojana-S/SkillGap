@@ -10,6 +10,7 @@ namespace SkillGap.Tests
     [TestFixture]
     public class BusinessRuleTests
     {
+        #region Fields & Test Setup
         private Mock<IEnrolmentDao> _enrolmentDaoMock = null!;
         private Mock<IEmployeeDao> _employeeDaoMock = null!;
         private Mock<ICourseDao> _courseDaoMock = null!;
@@ -53,7 +54,9 @@ namespace SkillGap.Tests
                 _roleDaoMock.Object,
                 _skillDaoMock.Object);
         }
+        #endregion
 
+        #region Business Rule Tests (TC01-TC04)
         [Test]
         public void TC01_BR1_EnrolEmployee_WhenSeatsAvailable_ShouldSetStatusEnrolled()
         {
@@ -214,5 +217,6 @@ namespace SkillGap.Tests
 
             _roleSkillDaoMock.Verify(d => d.AddRoleSkill(It.IsAny<RoleSkill>()), Times.Never);
         }
+        #endregion
     }
 }

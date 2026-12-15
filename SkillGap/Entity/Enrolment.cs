@@ -2,13 +2,16 @@ namespace SkillGap.Entity
 {
     public class Enrolment
     {
+        #region Private Fields
         private int _enrolmentId;
         private int _employeeId;
         private int _courseId;
         private string _status = string.Empty;
         private DateTime _enrolledDate;
         private DateTime? _completedDate;
+        #endregion
 
+        #region Constructors
         public Enrolment()
         {
             _enrolledDate = DateTime.Now;
@@ -23,6 +26,9 @@ namespace SkillGap.Entity
             _enrolledDate = enrolledDate;
             _completedDate = completedDate;
         }
+        #endregion
+
+        #region Public Properties
 
         public int EnrolmentId
         {
@@ -59,5 +65,6 @@ namespace SkillGap.Entity
             get { return _completedDate; }
             set { _completedDate = value; }
         }
+        #endregion
     }
 }
