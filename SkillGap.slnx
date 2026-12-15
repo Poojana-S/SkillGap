@@ -1,1 +1,6 @@
-<Solution />
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
+  <Project Path="SkillGap/SkillGap.csproj" Id="87095a21-1927-4ca8-bad1-856b92ac7806" />
+</Solution>

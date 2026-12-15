@@ -96,28 +96,15 @@ namespace SkillGap.Main
             }
         }
 
-        // =====================================================================
-        // 1. EMPLOYEE / USER MENU
-        // =====================================================================
         private void ShowEmployeeMenu()
         {
-            int employeeId = ReadInt("Enter your Employee ID: ");
-
             Employee? currentEmployee = null;
-            ExecuteSafely(() =>
-            {
-                currentEmployee = _employeeService.GetEmployeeById(employeeId);
-            });
-
-            if (currentEmployee == null)
-            {
-                return;
-            }
-
             bool back = false;
+
             while (!back)
             {
-                Console.WriteLine($"\n--- Employee Menu ({currentEmployee.FullName}) ---");
+                string headerSuffix = currentEmployee != null ? $" ({currentEmployee.FullName})" : string.Empty;
+                Console.WriteLine($"\n--- Employee / User Menu{headerSuffix} ---");
                 Console.WriteLine("1. View Profile");
                 Console.WriteLine("2. View My Skills");
                 Console.WriteLine("3. View Skill Gap for a Target Role");
@@ -126,6 +113,7 @@ namespace SkillGap.Main
                 Console.WriteLine("6. View My Enrolments");
                 Console.WriteLine("7. View Learning History");
                 Console.WriteLine("8. Drop a Course Enrolment");
+                Console.WriteLine("9. Switch Employee ID");
                 Console.WriteLine("0. Back to Main Menu");
                 Console.Write("Choose an option: ");
 
@@ -133,28 +121,63 @@ namespace SkillGap.Main
                 switch (choice)
                 {
                     case "1":
-                        ExecuteSafely(() => DisplayEmployeeProfile(employeeId));
+                        ExecuteSafely(() =>
+                        {
+                            currentEmployee ??= PromptAndLoadEmployee();
+                            DisplayEmployeeProfile(currentEmployee.EmployeeId);
+                        });
                         break;
                     case "2":
-                        ExecuteSafely(() => DisplayEmployeeSkills(employeeId));
+                        ExecuteSafely(() =>
+                        {
+                            currentEmployee ??= PromptAndLoadEmployee();
+                            DisplayEmployeeSkills(currentEmployee.EmployeeId);
+                        });
                         break;
                     case "3":
-                        ExecuteSafely(() => RunSkillGapAnalysisForEmployee(employeeId));
+                        ExecuteSafely(() =>
+                        {
+                            currentEmployee ??= PromptAndLoadEmployee();
+                            RunSkillGapAnalysisForEmployee(currentEmployee.EmployeeId);
+                        });
                         break;
                     case "4":
                         ExecuteSafely(DisplayAvailableCourses);
                         break;
                     case "5":
-                        ExecuteSafely(() => EnrolEmployeeInCourse(employeeId));
+                        ExecuteSafely(() =>
+                        {
+                            currentEmployee ??= PromptAndLoadEmployee();
+                            EnrolEmployeeInCourse(currentEmployee.EmployeeId);
+                        });
                         break;
                     case "6":
-                        ExecuteSafely(() => DisplayEmployeeEnrolments(employeeId));
+                        ExecuteSafely(() =>
+                        {
+                            currentEmployee ??= PromptAndLoadEmployee();
+                            DisplayEmployeeEnrolments(currentEmployee.EmployeeId);
+                        });
                         break;
                     case "7":
-                        ExecuteSafely(() => DisplayEmployeeLearningHistory(employeeId));
+                        ExecuteSafely(() =>
+                        {
+                            currentEmployee ??= PromptAndLoadEmployee();
+                            DisplayEmployeeLearningHistory(currentEmployee.EmployeeId);
+                        });
                         break;
                     case "8":
-                        ExecuteSafely(() => DropEmployeeEnrolment(employeeId));
+                        ExecuteSafely(() =>
+                        {
+                            currentEmployee ??= PromptAndLoadEmployee();
+                            DropEmployeeEnrolment(currentEmployee.EmployeeId);
+                        });
+                        break;
+                    case "9":
+                        ExecuteSafely(() =>
+                        {
+                            currentEmployee = PromptAndLoadEmployee();
+                            Console.WriteLine($"Active employee switched to: {currentEmployee.FullName} (ID: {currentEmployee.EmployeeId})");
+                        });
                         break;
                     case "0":
                         back = true;
@@ -166,9 +189,12 @@ namespace SkillGap.Main
             }
         }
 
-        // =====================================================================
-        // 2. MANAGER MENU
-        // =====================================================================
+        private Employee PromptAndLoadEmployee()
+        {
+            int employeeId = ReadInt("Enter your Employee ID: ");
+            return _employeeService.GetEmployeeById(employeeId);
+        }
+
         private void ShowManagerMenu()
         {
             bool back = false;
@@ -235,9 +261,6 @@ namespace SkillGap.Main
             }
         }
 
-        // =====================================================================
-        // 3. L&D ADMIN MENU
-        // =====================================================================
         private void ShowAdminMenu()
         {
             bool back = false;
@@ -300,9 +323,6 @@ namespace SkillGap.Main
             }
         }
 
-        // =====================================================================
-        // ADMIN SUB-MENUS
-        // =====================================================================
         private void ManageSkillsMenu()
         {
             bool back = false;
@@ -754,9 +774,6 @@ namespace SkillGap.Main
             }
         }
 
-        // =====================================================================
-        // SHARED WORKFLOW & DISPLAY METHODS
-        // =====================================================================
         private void DisplayEmployeeProfile(int employeeId)
         {
             Employee emp = _employeeService.GetEmployeeById(employeeId);
@@ -988,9 +1005,6 @@ namespace SkillGap.Main
             }
         }
 
-        // =====================================================================
-        // INPUT VALIDATION & SAFE EXCEPTION HANDLING
-        // =====================================================================
         private static void ExecuteSafely(Action action)
         {
             try
