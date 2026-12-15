@@ -189,3 +189,73 @@ SELECT
 FROM Courses c
 LEFT JOIN Enrolments en ON c.CourseId = en.CourseId
 GROUP BY c.CourseId, c.CourseTitle, c.SeatLimit;
+
+
+-- Transaction 1 (COMMIT): Employee 1 completes Course 2 -> updates Enrolments & EmployeeSkills
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    UPDATE Enrolments
+    SET Status = 'Completed',
+        CompletedDate = SYSDATETIME()
+    WHERE EmployeeId = 1
+      AND CourseId = 2
+      AND Status = 'Enrolled';
+
+    IF @@ROWCOUNT = 0
+        RAISERROR('Active Enrolled record not found for EmployeeId=1, CourseId=2.', 16, 1);
+
+    -- Raise existing skill level if course TargetLevel is higher (BR3 & BR4)
+    UPDATE es
+    SET es.CurrentLevel = cs.TargetLevel,
+        es.LastUpdated = SYSDATETIME()
+    FROM EmployeeSkills es
+    INNER JOIN CourseSkills cs ON es.SkillId = cs.SkillId
+    WHERE es.EmployeeId = 1
+      AND cs.CourseId = 2
+      AND es.CurrentLevel < cs.TargetLevel;
+
+    -- Insert new skill if the employee did not have it yet
+    INSERT INTO EmployeeSkills (EmployeeId, SkillId, CurrentLevel, LastUpdated)
+    SELECT 1, cs.SkillId, cs.TargetLevel, SYSDATETIME()
+    FROM CourseSkills cs
+    WHERE cs.CourseId = 2
+      AND NOT EXISTS (
+          SELECT 1
+          FROM EmployeeSkills es
+          WHERE es.EmployeeId = 1 AND es.SkillId = cs.SkillId
+      );
+
+    COMMIT TRANSACTION;
+    PRINT 'COMMIT succeeded: Enrolment completed and EmployeeSkills upgraded.';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+    PRINT 'Transaction failed and rolled back: ' + ERROR_MESSAGE();
+END CATCH;
+
+
+-- Transaction 2 (ROLLBACK): Demonstrates atomicity when CHECK (1..5) fails (BR4)
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    UPDATE Enrolments
+    SET Status = 'Completed',
+        CompletedDate = SYSDATETIME()
+    WHERE EmployeeId = 5
+      AND CourseId = 1
+      AND Status = 'Enrolled';
+
+    -- Invalid skill level 6 violates CHECK (CurrentLevel BETWEEN 1 AND 5)
+    UPDATE EmployeeSkills
+    SET CurrentLevel = 6
+    WHERE EmployeeId = 5 AND SkillId = 1;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+    PRINT 'ROLLBACK succeeded (both updates undone): ' + ERROR_MESSAGE();
+END CATCH;
