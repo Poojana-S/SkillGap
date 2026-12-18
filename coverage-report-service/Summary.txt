@@ -1,32 +1,32 @@
 Summary
-  Generated on: 18-12-2026 - 12:47:29
-  Coverage date: 18-12-2026 - 12:47:21
+  Generated on: 18-12-2026 - 15:55:16
+  Coverage date: 18-12-2026 - 15:55:14
   Parser: Cobertura
   Assemblies: 1
   Classes: 10
   Files: 10
-  Line coverage: 79.2%
-  Covered lines: 976
-  Uncovered lines: 255
+  Line coverage: 65.4%
+  Covered lines: 806
+  Uncovered lines: 425
   Coverable lines: 1231
   Total lines: 1979
-  Branch coverage: 83.8% (419 of 500)
-  Covered branches: 419
+  Branch coverage: 68.4% (342 of 500)
+  Covered branches: 342
   Total branches: 500
   Method coverage: 85.5% (59 of 69)
-  Full method coverage: 50.7% (35 of 69)
+  Full method coverage: 33.3% (23 of 69)
   Covered methods: 59
-  Fully covered methods: 35
+  Fully covered methods: 23
   Total methods: 69
 
-SkillGap                                  79.2%
-  SkillGap.Service.CourseService            85%
-  SkillGap.Service.CourseSkillService     92.7%
-  SkillGap.Service.EmployeeService        72.2%
-  SkillGap.Service.EmployeeSkillService   73.1%
-  SkillGap.Service.EnrolmentService       70.3%
+SkillGap                                  65.4%
+  SkillGap.Service.CourseService          68.3%
+  SkillGap.Service.CourseSkillService     70.8%
+  SkillGap.Service.EmployeeService          62%
+  SkillGap.Service.EmployeeSkillService   61.1%
+  SkillGap.Service.EnrolmentService       60.8%
   SkillGap.Service.ReportService          81.2%
-  SkillGap.Service.RoleService            82.3%
-  SkillGap.Service.RoleSkillService       82.8%
-  SkillGap.Service.SkillGapService        96.2%
-  SkillGap.Service.SkillService           82.3%
+  SkillGap.Service.RoleService            72.2%
+  SkillGap.Service.RoleSkillService       58.5%
+  SkillGap.Service.SkillGapService        75.3%
+  SkillGap.Service.SkillService           69.9%

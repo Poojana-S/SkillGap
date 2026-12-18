@@ -49,7 +49,8 @@ SkillGap/
 └── SkillGap.Tests/                        # NUnit + Moq unit test project
     ├── BusinessRuleTests.cs               # TC01–TC04 (BR1–BR4)
     ├── CoreLogicAndReportsTests.cs        # TC05–TC06 (Lifecycle, Gap Score, R1–R3)
-    └── ValidationAndExceptionTests.cs     # TC07–TC08 (RecordNotFound & Validation)
+    ├── ValidationAndExceptionTests.cs     # TC07–TC08 (RecordNotFound & Validation)
+    └── ServiceCrudAndWorkflowTests.cs     # Service-layer CRUD & workflow coverage tests
 ```
 
 ---
@@ -106,11 +107,25 @@ dotnet build SkillGap.slnx
 dotnet run --project SkillGap/SkillGap.csproj
 ```
 
-### Run Unit Tests
+### Run Unit Tests & Coverage Report
 ```powershell
-dotnet test SkillGap.Tests/SkillGap.Tests.csproj
+dotnet test
 ```
-The test suite contains **18 `[Test]` methods (29 total test cases)** covering scenarios `TC01`–`TC08` using NUnit 5 and Moq so tests run fast and independently of a live database.
+The test suite contains **54 total test cases** using **NUnit 5** and **Moq** (in `Arrange / Act / Assert.That()` format), covering `TC01`–`TC08`, demo scenarios `A1`–`A2`, and Service-layer workflows independently of a live database.
+
+To generate the **Coverlet + ReportGenerator** code coverage reports:
+```powershell
+dotnet tool install --global dotnet-reportgenerator-globaltool
+dotnet test --coverlet --coverlet-output-format cobertura
+
+# Full project coverage report
+reportgenerator -reports:"**/coverage.cobertura.*.xml" -targetdir:"coverage-report" -reporttypes:"Html;TextSummary"
+
+# Service-layer coverage report
+reportgenerator -reports:"**/coverage.cobertura.*.xml" -targetdir:"coverage-report-service" -reporttypes:"Html;TextSummary" -classfilters:"+SkillGap.Service.*"
+
+start coverage-report-service\index.html
+```
 
 ---
 
@@ -137,20 +152,6 @@ The test suite contains **18 `[Test]` methods (29 total test cases)** covering s
 ### Demo Scenarios (`A1` & `A2`)
 * **Scenario A1 (Waitlist & Duplicate Refusal):** Enrol an employee into a full course (e.g., `SeatLimit` reached) → status becomes `Waitlisted`; attempt to enrol the same employee again → refused with `DuplicateEnrolmentException`.
 * **Scenario A2 (Gap Analysis & Reduction on Completion):** Run gap analysis for an employee's target role → lists missing/under-levelled skills and total gap score; L&D Admin marks a mapped course `Completed` → re-running gap analysis shows raised skill level and reduced gap score.
-
----
-
-## Assumptions
-1. **Skill Level Scale & Gap Floor:** Skill proficiency is strictly an integer from `1` to `5`. If an employee does not yet hold a required skill, their current level is treated as `0`. If an employee's current level exceeds the role's required level, that skill's gap floors at `0` (it does not offset deficits in other skills).
-2. **Re-Enrolment After Drop (`BR2`):** The unique constraint (`UQ_Enrolment_ActiveOrCompleted`) blocks duplicate enrolments only when an existing record is `Waitlisted`, `Enrolled`, or `Completed`; an employee who previously `Dropped` a course may re-enrol.
-3. **Completion Rate Formula (`R2`):** Course completion rate excludes `Dropped` records from the active denominator (`Completed * 100.0 / (Completed + Enrolled + Waitlisted)`) and returns `0.00%` when no active or completed enrolments exist.
-4. **Console Role Selection:** `MainModule` separates workflows into **Employee / User**, **Manager**, and **L&D Admin** menus using ID selection rather than password-based login, in keeping with a console capstone application.
-5. **Skill Level Upgrades (`BR3`):** Completing a course upgrades an employee's mapped skill only if the course's `TargetLevel` is higher than the employee's `CurrentLevel` (never downgrades an existing higher skill).
-
----
-
-## AI Assistant Disclosure
-An AI coding assistant was used during this capstone project to assist with brainstorming edge cases, reviewing layered architecture conventions, drafting NUnit test scenarios, and structuring Jira/Confluence/README documentation. All database schemas, business logic, C# implementations, and test cases were reviewed, verified, and understood by the author.
 
 ---
 

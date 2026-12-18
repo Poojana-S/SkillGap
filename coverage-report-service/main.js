@@ -290,16 +290,16 @@ var assemblies = [
   {
     "name": "SkillGap",
     "classes": [
-      { "name": "SkillGap.Service.CourseService", "rp": "SkillGap_CourseService.html", "cl": 102, "ucl": 18, "cal": 120, "tl": 201, "cb": 46, "tb": 48, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "SkillGap.Service.CourseSkillService", "rp": "SkillGap_CourseSkillService.html", "cl": 89, "ucl": 7, "cal": 96, "tl": 160, "cb": 37, "tb": 40, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "SkillGap.Service.EmployeeService", "rp": "SkillGap_EmployeeService.html", "cl": 99, "ucl": 38, "cal": 137, "tl": 223, "cb": 50, "tb": 60, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "SkillGap.Service.EmployeeSkillService", "rp": "SkillGap_EmployeeSkillService.html", "cl": 98, "ucl": 36, "cal": 134, "tl": 218, "cb": 46, "tb": 62, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "SkillGap.Service.EnrolmentService", "rp": "SkillGap_EnrolmentService.html", "cl": 214, "ucl": 90, "cal": 304, "tl": 444, "cb": 82, "tb": 110, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "SkillGap.Service.CourseService", "rp": "SkillGap_CourseService.html", "cl": 82, "ucl": 38, "cal": 120, "tl": 201, "cb": 36, "tb": 48, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "SkillGap.Service.CourseSkillService", "rp": "SkillGap_CourseSkillService.html", "cl": 68, "ucl": 28, "cal": 96, "tl": 160, "cb": 28, "tb": 40, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "SkillGap.Service.EmployeeService", "rp": "SkillGap_EmployeeService.html", "cl": 85, "ucl": 52, "cal": 137, "tl": 223, "cb": 43, "tb": 60, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "SkillGap.Service.EmployeeSkillService", "rp": "SkillGap_EmployeeSkillService.html", "cl": 82, "ucl": 52, "cal": 134, "tl": 218, "cb": 40, "tb": 62, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "SkillGap.Service.EnrolmentService", "rp": "SkillGap_EnrolmentService.html", "cl": 185, "ucl": 119, "cal": 304, "tl": 444, "cb": 69, "tb": 110, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "SkillGap.Service.ReportService", "rp": "SkillGap_ReportService.html", "cl": 13, "ucl": 3, "cal": 16, "tl": 38, "cb": 1, "tb": 2, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "SkillGap.Service.RoleService", "rp": "SkillGap_RoleService.html", "cl": 98, "ucl": 21, "cal": 119, "tl": 193, "cb": 48, "tb": 54, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "SkillGap.Service.RoleSkillService", "rp": "SkillGap_RoleSkillService.html", "cl": 92, "ucl": 19, "cal": 111, "tl": 184, "cb": 43, "tb": 52, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "SkillGap.Service.SkillGapService", "rp": "SkillGap_SkillGapService.html", "cl": 78, "ucl": 3, "cal": 81, "tl": 130, "cb": 25, "tb": 28, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "SkillGap.Service.SkillService", "rp": "SkillGap_SkillService.html", "cl": 93, "ucl": 20, "cal": 113, "tl": 188, "cb": 41, "tb": 44, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "SkillGap.Service.RoleService", "rp": "SkillGap_RoleService.html", "cl": 86, "ucl": 33, "cal": 119, "tl": 193, "cb": 41, "tb": 54, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "SkillGap.Service.RoleSkillService", "rp": "SkillGap_RoleSkillService.html", "cl": 65, "ucl": 46, "cal": 111, "tl": 184, "cb": 32, "tb": 52, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "SkillGap.Service.SkillGapService", "rp": "SkillGap_SkillGapService.html", "cl": 61, "ucl": 20, "cal": 81, "tl": 130, "cb": 18, "tb": 28, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "SkillGap.Service.SkillService", "rp": "SkillGap_SkillService.html", "cl": 79, "ucl": 34, "cal": 113, "tl": 188, "cb": 34, "tb": 44, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
 ];
 
@@ -316,85 +316,85 @@ var riskHotspots = [
   {
     "assembly": "SkillGap", "class": "SkillGap.Service.EnrolmentService", "reportPath": "SkillGap_EnrolmentService.html", "methodName": "MarkCourseCompleted(System.Int32)", "methodShortName": "MarkCourseCompleted(...)", "fileIndex": 0, "line": 316,
     "metrics": [
-      { "value": 120, "exceeded": true },
+      { "value": 157, "exceeded": true },
       { "value": 34, "exceeded": true },
     ]},
   {
     "assembly": "SkillGap", "class": "SkillGap.Service.EnrolmentService", "reportPath": "SkillGap_EnrolmentService.html", "methodName": "DropEnrolment(System.Int32)", "methodShortName": "DropEnrolment(...)", "fileIndex": 0, "line": 191,
     "metrics": [
-      { "value": 86, "exceeded": true },
+      { "value": 123, "exceeded": true },
       { "value": 24, "exceeded": true },
     ]},
   {
     "assembly": "SkillGap", "class": "SkillGap.Service.EmployeeService", "reportPath": "SkillGap_EmployeeService.html", "methodName": "UpdateEmployee(SkillGap.Entity.Employee)", "methodShortName": "UpdateEmployee(...)", "fileIndex": 0, "line": 116,
     "metrics": [
-      { "value": 68, "exceeded": true },
+      { "value": 97, "exceeded": true },
       { "value": 28, "exceeded": true },
     ]},
   {
     "assembly": "SkillGap", "class": "SkillGap.Service.EmployeeSkillService", "reportPath": "SkillGap_EmployeeSkillService.html", "methodName": "UpdateEmployeeSkill(SkillGap.Entity.EmployeeSkill,System.Boolean)", "methodShortName": "UpdateEmployeeSkill(...)", "fileIndex": 0, "line": 146,
     "metrics": [
-      { "value": 48, "exceeded": true },
+      { "value": 64, "exceeded": true },
       { "value": 26, "exceeded": true },
     ]},
   {
     "assembly": "SkillGap", "class": "SkillGap.Service.CourseService", "reportPath": "SkillGap_CourseService.html", "methodName": "UpdateCourse(SkillGap.Entity.Course)", "methodShortName": "UpdateCourse(...)", "fileIndex": 0, "line": 102,
     "metrics": [
-      { "value": 23, "exceeded": false },
-      { "value": 22, "exceeded": true },
-    ]},
-  {
-    "assembly": "SkillGap", "class": "SkillGap.Service.EmployeeService", "reportPath": "SkillGap_EmployeeService.html", "methodName": "AddEmployee(SkillGap.Entity.Employee)", "methodShortName": "AddEmployee(...)", "fileIndex": 0, "line": 26,
-    "metrics": [
-      { "value": 27, "exceeded": false },
+      { "value": 55, "exceeded": true },
       { "value": 22, "exceeded": true },
     ]},
   {
     "assembly": "SkillGap", "class": "SkillGap.Service.RoleService", "reportPath": "SkillGap_RoleService.html", "methodName": "UpdateRole(SkillGap.Entity.Role)", "methodShortName": "UpdateRole(...)", "fileIndex": 0, "line": 95,
     "metrics": [
-      { "value": 26, "exceeded": false },
+      { "value": 50, "exceeded": true },
+      { "value": 22, "exceeded": true },
+    ]},
+  {
+    "assembly": "SkillGap", "class": "SkillGap.Service.EmployeeService", "reportPath": "SkillGap_EmployeeService.html", "methodName": "AddEmployee(SkillGap.Entity.Employee)", "methodShortName": "AddEmployee(...)", "fileIndex": 0, "line": 26,
+    "metrics": [
+      { "value": 44, "exceeded": true },
       { "value": 22, "exceeded": true },
     ]},
   {
     "assembly": "SkillGap", "class": "SkillGap.Service.SkillService", "reportPath": "SkillGap_SkillService.html", "methodName": "UpdateSkill(SkillGap.Entity.Skill)", "methodShortName": "UpdateSkill(...)", "fileIndex": 0, "line": 98,
     "metrics": [
-      { "value": 23, "exceeded": false },
+      { "value": 42, "exceeded": true },
       { "value": 20, "exceeded": true },
     ]},
   {
-    "assembly": "SkillGap", "class": "SkillGap.Service.CourseService", "reportPath": "SkillGap_CourseService.html", "methodName": "AddCourse(SkillGap.Entity.Course)", "methodShortName": "AddCourse(...)", "fileIndex": 0, "line": 25,
+    "assembly": "SkillGap", "class": "SkillGap.Service.RoleSkillService", "reportPath": "SkillGap_RoleSkillService.html", "methodName": "AddRoleSkill(SkillGap.Entity.RoleSkill)", "methodShortName": "AddRoleSkill(...)", "fileIndex": 0, "line": 29,
     "metrics": [
-      { "value": 16, "exceeded": false },
-      { "value": 16, "exceeded": true },
-    ]},
-  {
-    "assembly": "SkillGap", "class": "SkillGap.Service.CourseSkillService", "reportPath": "SkillGap_CourseSkillService.html", "methodName": "AddCourseSkill(SkillGap.Entity.CourseSkill)", "methodShortName": "AddCourseSkill(...)", "fileIndex": 0, "line": 33,
-    "metrics": [
-      { "value": 16, "exceeded": false },
+      { "value": 38, "exceeded": true },
       { "value": 16, "exceeded": true },
     ]},
   {
     "assembly": "SkillGap", "class": "SkillGap.Service.EmployeeSkillService", "reportPath": "SkillGap_EmployeeSkillService.html", "methodName": "AssignInitialSkill(SkillGap.Entity.EmployeeSkill)", "methodShortName": "AssignInitialSkill(...)", "fileIndex": 0, "line": 33,
     "metrics": [
-      { "value": 18, "exceeded": false },
+      { "value": 32, "exceeded": true },
+      { "value": 16, "exceeded": true },
+    ]},
+  {
+    "assembly": "SkillGap", "class": "SkillGap.Service.RoleSkillService", "reportPath": "SkillGap_RoleSkillService.html", "methodName": "UpdateRoleSkill(SkillGap.Entity.RoleSkill)", "methodShortName": "UpdateRoleSkill(...)", "fileIndex": 0, "line": 101,
+    "metrics": [
+      { "value": 31, "exceeded": true },
+      { "value": 16, "exceeded": true },
+    ]},
+  {
+    "assembly": "SkillGap", "class": "SkillGap.Service.CourseService", "reportPath": "SkillGap_CourseService.html", "methodName": "AddCourse(SkillGap.Entity.Course)", "methodShortName": "AddCourse(...)", "fileIndex": 0, "line": 25,
+    "metrics": [
+      { "value": 19, "exceeded": false },
+      { "value": 16, "exceeded": true },
+    ]},
+  {
+    "assembly": "SkillGap", "class": "SkillGap.Service.CourseSkillService", "reportPath": "SkillGap_CourseSkillService.html", "methodName": "AddCourseSkill(SkillGap.Entity.CourseSkill)", "methodShortName": "AddCourseSkill(...)", "fileIndex": 0, "line": 33,
+    "metrics": [
+      { "value": 22, "exceeded": false },
       { "value": 16, "exceeded": true },
     ]},
   {
     "assembly": "SkillGap", "class": "SkillGap.Service.RoleService", "reportPath": "SkillGap_RoleService.html", "methodName": "AddRole(SkillGap.Entity.Role)", "methodShortName": "AddRole(...)", "fileIndex": 0, "line": 27,
     "metrics": [
       { "value": 17, "exceeded": false },
-      { "value": 16, "exceeded": true },
-    ]},
-  {
-    "assembly": "SkillGap", "class": "SkillGap.Service.RoleSkillService", "reportPath": "SkillGap_RoleSkillService.html", "methodName": "AddRoleSkill(SkillGap.Entity.RoleSkill)", "methodShortName": "AddRoleSkill(...)", "fileIndex": 0, "line": 29,
-    "metrics": [
-      { "value": 16, "exceeded": false },
-      { "value": 16, "exceeded": true },
-    ]},
-  {
-    "assembly": "SkillGap", "class": "SkillGap.Service.RoleSkillService", "reportPath": "SkillGap_RoleSkillService.html", "methodName": "UpdateRoleSkill(SkillGap.Entity.RoleSkill)", "methodShortName": "UpdateRoleSkill(...)", "fileIndex": 0, "line": 101,
-    "metrics": [
-      { "value": 19, "exceeded": false },
       { "value": 16, "exceeded": true },
     ]},
 ];
