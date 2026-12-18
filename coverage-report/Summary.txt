@@ -1,0 +1,70 @@
+Summary
+  Generated on: 18-12-2026 - 12:47:23
+  Coverage date: 18-12-2026 - 12:47:21
+  Parser: Cobertura
+  Assemblies: 1
+  Classes: 48
+  Files: 48
+  Line coverage: 36.7%
+  Covered lines: 1242
+  Uncovered lines: 2136
+  Coverable lines: 3378
+  Total lines: 5939
+  Branch coverage: 46.5% (421 of 904)
+  Covered branches: 421
+  Total branches: 904
+  Method coverage: 36.3% (148 of 407)
+  Full method coverage: 27.5% (112 of 407)
+  Covered methods: 148
+  Fully covered methods: 112
+  Total methods: 407
+
+SkillGap                                               36.7%
+  SkillGap.Dao.CourseDao                                  0%
+  SkillGap.Dao.CourseSkillDao                             0%
+  SkillGap.Dao.EmployeeDao                                0%
+  SkillGap.Dao.EmployeeSkillDao                           0%
+  SkillGap.Dao.EnrolmentDao                               0%
+  SkillGap.Dao.ReportDao                                  0%
+  SkillGap.Dao.RoleDao                                    0%
+  SkillGap.Dao.RoleSkillDao                               0%
+  SkillGap.Dao.SkillDao                                   0%
+  SkillGap.Dao.SkillGapDao                                0%
+  SkillGap.Entity.Course                                 75%
+  SkillGap.Entity.CourseCompletionReport               56.7%
+  SkillGap.Entity.CourseSkill                          62.5%
+  SkillGap.Entity.Employee                             86.3%
+  SkillGap.Entity.EmployeeSkill                          59%
+  SkillGap.Entity.EmployeeSkillDetail                    60%
+  SkillGap.Entity.EmployeeSkillGapReport                 60%
+  SkillGap.Entity.Enrolment                            65.3%
+  SkillGap.Entity.MostRequiredSkillReport              63.3%
+  SkillGap.Entity.Role                                 85.7%
+  SkillGap.Entity.RoleSkill                            62.5%
+  SkillGap.Entity.RoleSkillDetail                        52%
+  SkillGap.Entity.Skill                                86.6%
+  SkillGap.Entity.SkillGapAnalysisResult               66.6%
+  SkillGap.Entity.SkillGapDetail                       64.5%
+  SkillGap.Exceptions.BusinessRuleException            33.3%
+  SkillGap.Exceptions.DuplicateEnrolmentException      33.3%
+  SkillGap.Exceptions.InvalidSkillLevelException       33.3%
+  SkillGap.Exceptions.RecordNotFoundException          33.3%
+  SkillGap.Exceptions.SkillGapException                33.3%
+  SkillGap.Exceptions.SkillUpdateNotAllowedException   33.3%
+  SkillGap.Exceptions.ValidationException              33.3%
+  SkillGap.Main.ConsoleColorHelper                        0%
+  SkillGap.Main.MainModule                                0%
+  SkillGap.Main.ReportPrinter                             0%
+  SkillGap.Program                                        0%
+  SkillGap.Service.CourseService                         85%
+  SkillGap.Service.CourseSkillService                  92.7%
+  SkillGap.Service.EmployeeService                     72.2%
+  SkillGap.Service.EmployeeSkillService                73.1%
+  SkillGap.Service.EnrolmentService                    70.3%
+  SkillGap.Service.ReportService                       81.2%
+  SkillGap.Service.RoleService                         82.3%
+  SkillGap.Service.RoleSkillService                    82.8%
+  SkillGap.Service.SkillGapService                     96.2%
+  SkillGap.Service.SkillService                        82.3%
+  SkillGap.Util.DBConnection                              0%
+  SkillGap.Util.PropertyUtil                              0%
