@@ -11,5 +11,11 @@
 *.log
 *.tmp
 
+# Test results & code coverage reports
+[Tt]est[Rr]esults/
+coverage-report/
+coverage-report-service/
+*.cobertura*.xml
+
 # Uncomment below if appsettings.json has secret database passwords
 # appsettings.json
