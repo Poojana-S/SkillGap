@@ -178,3 +178,16 @@ start coverage-report-service\index.html
 
 #### Database ER Diagram (3NF)
 ![ER Diagram](Screenshots/App/ER%20Diagram.png)
+
+### Unit Testing & Code Coverage
+
+Commands used to run tests and generate the Coverlet Cobertura coverage report:
+```powershell
+dotnet test --coverlet --coverlet-output-format cobertura
+reportgenerator -reports:"**/coverage.cobertura.*.xml" -targetdir:"coverage-report-service" -reporttypes:"Html;TextSummary" -classfilters:"+SkillGap.Service.*"
+start coverage-report-service\index.html
+```
+
+| Test Explorer (`54 / 54` Passed) | Service-Layer Coverage Report (`65.4%` Line / `68.4%` Branch) |
+| :---: | :---: |
+| ![Test Explorer (54 Passed)](Screenshots/App/Test%20case.png) | ![Coverage Report](Screenshots/App/Coverage%20Report.png) |
