@@ -4,8 +4,7 @@ namespace SkillGap.Util
 {
     public class PropertyUtil
     {
-        #region Configuration Helpers
-        public static string GetPropertyString()
+        public static string GetProprtyString()
         {
             IConfiguration configuration = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
@@ -19,6 +18,5 @@ namespace SkillGap.Util
             }
             return connectionString;
         }
-        #endregion
     }
 }
