@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using SkillGap.Entity;
+using SkillGap.Exceptions;
 using SkillGap.Util;
 
 namespace SkillGap.Dao
@@ -14,18 +15,25 @@ namespace SkillGap.Dao
                 OUTPUT INSERTED.CourseId
                 VALUES (@CourseTitle, @SeatLimit, @DurationHours, @CourseFee);";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@CourseTitle", course.CourseTitle);
-            cmd.Parameters.AddWithValue("@SeatLimit", course.SeatLimit);
-            cmd.Parameters.AddWithValue("@DurationHours", course.DurationHours);
-            cmd.Parameters.AddWithValue("@CourseFee", course.CourseFee);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@CourseTitle", course.CourseTitle);
+                cmd.Parameters.AddWithValue("@SeatLimit", course.SeatLimit);
+                cmd.Parameters.AddWithValue("@DurationHours", course.DurationHours);
+                cmd.Parameters.AddWithValue("@CourseFee", course.CourseFee);
 
-            int newId = Convert.ToInt32(cmd.ExecuteScalar());
-            course.CourseId = newId;
-            return newId;
+                int newId = Convert.ToInt32(cmd.ExecuteScalar());
+                course.CourseId = newId;
+                return newId;
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                throw new BusinessRuleException($"A course titled '{course.CourseTitle}' already exists.", ex);
+            }
         }
 
         public Course? GetCourseById(int courseId)
@@ -83,18 +91,25 @@ namespace SkillGap.Dao
                     CourseFee = @CourseFee
                 WHERE CourseId = @CourseId;";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@CourseTitle", course.CourseTitle);
-            cmd.Parameters.AddWithValue("@SeatLimit", course.SeatLimit);
-            cmd.Parameters.AddWithValue("@DurationHours", course.DurationHours);
-            cmd.Parameters.AddWithValue("@CourseFee", course.CourseFee);
-            cmd.Parameters.AddWithValue("@CourseId", course.CourseId);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@CourseTitle", course.CourseTitle);
+                cmd.Parameters.AddWithValue("@SeatLimit", course.SeatLimit);
+                cmd.Parameters.AddWithValue("@DurationHours", course.DurationHours);
+                cmd.Parameters.AddWithValue("@CourseFee", course.CourseFee);
+                cmd.Parameters.AddWithValue("@CourseId", course.CourseId);
 
-            int rowsAffected = cmd.ExecuteNonQuery();
-            return rowsAffected > 0;
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                throw new BusinessRuleException($"A course titled '{course.CourseTitle}' already exists.", ex);
+            }
         }
 
         public bool DeleteCourse(int courseId)
@@ -103,14 +118,23 @@ namespace SkillGap.Dao
                 DELETE FROM Courses
                 WHERE CourseId = @CourseId;";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@CourseId", courseId);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@CourseId", courseId);
 
-            int rowsAffected = cmd.ExecuteNonQuery();
-            return rowsAffected > 0;
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                throw new BusinessRuleException(
+                    $"Cannot delete course ID {courseId} because it has mapped skills or active/historical enrolments.",
+                    ex);
+            }
         }
 
         public List<Course> GetAvailableCourses()

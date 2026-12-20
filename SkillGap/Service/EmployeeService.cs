@@ -1,5 +1,4 @@
 using System.Net.Mail;
-using Microsoft.Data.SqlClient;
 using SkillGap.Dao;
 using SkillGap.Entity;
 using SkillGap.Exceptions;
@@ -8,7 +7,6 @@ namespace SkillGap.Service
 {
     public class EmployeeService : IEmployeeService
     {
-        #region Fields & Constructors
         private readonly IEmployeeDao _employeeDao;
 
         public EmployeeService() : this(new EmployeeDao())
@@ -19,7 +17,6 @@ namespace SkillGap.Service
         {
             _employeeDao = employeeDao ?? throw new ArgumentNullException(nameof(employeeDao));
         }
-        #endregion
 
         #region Employee Business Operations
         public int AddEmployee(Employee employee)
@@ -69,25 +66,11 @@ namespace SkillGap.Service
             {
                 if (string.Equals(existing.Email, employee.Email, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new BusinessRuleException(
-                        $"An employee with email '{employee.Email}' already exists.");
+                    throw new BusinessRuleException($"An employee with email '{employee.Email}' already exists.");
                 }
             }
 
-            try
-            {
-                return _employeeDao.AddEmployee(employee);
-            }
-            catch (SqlException ex) when (ex.Number == 547)
-            {
-                throw new RecordNotFoundException(
-                    $"Target role ID {employee.TargetRoleId} does not exist.", ex);
-            }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627)
-            {
-                throw new BusinessRuleException(
-                    $"An employee with email '{employee.Email}' already exists.", ex);
-            }
+            return _employeeDao.AddEmployee(employee);
         }
 
         public Employee GetEmployeeById(int employeeId)
@@ -100,8 +83,7 @@ namespace SkillGap.Service
             Employee? employee = _employeeDao.GetEmployeeById(employeeId);
             if (employee == null)
             {
-                throw new RecordNotFoundException(
-                    $"Employee with ID {employeeId} was not found.");
+                throw new RecordNotFoundException($"Employee with ID {employeeId} was not found.");
             }
 
             return employee;
@@ -162,8 +144,7 @@ namespace SkillGap.Service
             Employee? existingEmployee = _employeeDao.GetEmployeeById(employee.EmployeeId);
             if (existingEmployee == null)
             {
-                throw new RecordNotFoundException(
-                    $"Employee with ID {employee.EmployeeId} was not found.");
+                throw new RecordNotFoundException($"Employee with ID {employee.EmployeeId} was not found.");
             }
 
             List<Employee> allEmployees = _employeeDao.GetAllEmployees();
@@ -172,25 +153,11 @@ namespace SkillGap.Service
                 if (other.EmployeeId != employee.EmployeeId &&
                     string.Equals(other.Email, employee.Email, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new BusinessRuleException(
-                        $"An employee with email '{employee.Email}' already exists.");
+                    throw new BusinessRuleException($"An employee with email '{employee.Email}' already exists.");
                 }
             }
 
-            try
-            {
-                return _employeeDao.UpdateEmployee(employee);
-            }
-            catch (SqlException ex) when (ex.Number == 547)
-            {
-                throw new RecordNotFoundException(
-                    $"Target role ID {employee.TargetRoleId} does not exist.", ex);
-            }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627)
-            {
-                throw new BusinessRuleException(
-                    $"An employee with email '{employee.Email}' already exists.", ex);
-            }
+            return _employeeDao.UpdateEmployee(employee);
         }
 
         public bool DeleteEmployee(int employeeId)
@@ -203,20 +170,10 @@ namespace SkillGap.Service
             Employee? existingEmployee = _employeeDao.GetEmployeeById(employeeId);
             if (existingEmployee == null)
             {
-                throw new RecordNotFoundException(
-                    $"Employee with ID {employeeId} was not found.");
+                throw new RecordNotFoundException($"Employee with ID {employeeId} was not found.");
             }
 
-            try
-            {
-                return _employeeDao.DeleteEmployee(employeeId);
-            }
-            catch (SqlException ex) when (ex.Number == 547)
-            {
-                throw new BusinessRuleException(
-                    $"Cannot delete employee ID {employeeId} because they have existing skill records or course enrolments.",
-                    ex);
-            }
+            return _employeeDao.DeleteEmployee(employeeId);
         }
         #endregion
     }

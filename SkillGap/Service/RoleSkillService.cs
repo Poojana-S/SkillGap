@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using SkillGap.Dao;
 using SkillGap.Entity;
 using SkillGap.Exceptions;
@@ -69,15 +68,7 @@ namespace SkillGap.Service
                     $"Skill ID {roleSkill.SkillId} is already mapped to Role ID {roleSkill.RoleId}.");
             }
 
-            try
-            {
-                return _roleSkillDao.AddRoleSkill(roleSkill);
-            }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627)
-            {
-                throw new BusinessRuleException(
-                    $"Skill ID {roleSkill.SkillId} is already mapped to Role ID {roleSkill.RoleId}.", ex);
-            }
+            return _roleSkillDao.AddRoleSkill(roleSkill);
         }
 
         public List<RoleSkill> GetRoleSkillsByRoleId(int roleId)

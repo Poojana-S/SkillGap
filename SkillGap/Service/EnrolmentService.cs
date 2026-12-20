@@ -1,8 +1,6 @@
-using Microsoft.Data.SqlClient;
 using SkillGap.Dao;
 using SkillGap.Entity;
 using SkillGap.Exceptions;
-using SkillGap.Util;
 
 namespace SkillGap.Service
 {
@@ -14,7 +12,6 @@ namespace SkillGap.Service
         private readonly ICourseDao _courseDao;
         private readonly ICourseSkillDao _courseSkillDao;
         private readonly IEmployeeSkillDao _employeeSkillDao;
-        private readonly bool _useDatabaseTransaction;
 
         public EnrolmentService()
             : this(
@@ -22,8 +19,7 @@ namespace SkillGap.Service
                 new EmployeeDao(),
                 new CourseDao(),
                 new CourseSkillDao(),
-                new EmployeeSkillDao(),
-                useDatabaseTransaction: true)
+                new EmployeeSkillDao())
         {
         }
 
@@ -32,15 +28,13 @@ namespace SkillGap.Service
             IEmployeeDao employeeDao,
             ICourseDao courseDao,
             ICourseSkillDao courseSkillDao,
-            IEmployeeSkillDao employeeSkillDao,
-            bool useDatabaseTransaction = false)
+            IEmployeeSkillDao employeeSkillDao)
         {
             _enrolmentDao = enrolmentDao ?? throw new ArgumentNullException(nameof(enrolmentDao));
             _employeeDao = employeeDao ?? throw new ArgumentNullException(nameof(employeeDao));
             _courseDao = courseDao ?? throw new ArgumentNullException(nameof(courseDao));
             _courseSkillDao = courseSkillDao ?? throw new ArgumentNullException(nameof(courseSkillDao));
             _employeeSkillDao = employeeSkillDao ?? throw new ArgumentNullException(nameof(employeeSkillDao));
-            _useDatabaseTransaction = useDatabaseTransaction;
         }
         #endregion
 
@@ -91,17 +85,8 @@ namespace SkillGap.Service
                 DateTime.Now,
                 null);
 
-            try
-            {
-                _enrolmentDao.AddEnrolment(newEnrolment);
-                return newEnrolment;
-            }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627)
-            {
-                throw new DuplicateEnrolmentException(
-                    $"Employee ID {employeeId} is already enrolled or waitlisted in Course ID {courseId} (BR2).",
-                    ex);
-            }
+            _enrolmentDao.AddEnrolment(newEnrolment);
+            return newEnrolment;
         }
 
         public Enrolment GetEnrolmentById(int enrolmentId)
@@ -213,67 +198,24 @@ namespace SkillGap.Service
                     "This enrolment is already marked as Dropped.");
             }
 
+            int? waitlistedEnrolmentIdToPromote = null;
             bool wasEnrolled = string.Equals(enrolment.Status, "Enrolled", StringComparison.OrdinalIgnoreCase);
 
-            if (_useDatabaseTransaction)
-            {
-                using SqlConnection conn = DBConnection.GetConnection();
-                conn.Open();
-                using SqlTransaction transaction = conn.BeginTransaction();
-
-                try
-                {
-                    bool updated = _enrolmentDao.UpdateEnrolmentStatus(
-                        enrolmentId, "Dropped", null, conn, transaction);
-
-                    if (!updated)
-                    {
-                        transaction.Rollback();
-                        return false;
-                    }
-
-                    // If an Enrolled seat opened up, automatically promote the first Waitlisted employee
-                    if (wasEnrolled)
-                    {
-                        List<Enrolment> courseEnrolments = _enrolmentDao.GetEnrolmentsByCourseId(
-                            enrolment.CourseId, conn, transaction);
-
-                        foreach (Enrolment candidate in courseEnrolments)
-                        {
-                            if (string.Equals(candidate.Status, "Waitlisted", StringComparison.OrdinalIgnoreCase))
-                            {
-                                _enrolmentDao.UpdateEnrolmentStatus(
-                                    candidate.EnrolmentId, "Enrolled", null, conn, transaction);
-                                break;
-                            }
-                        }
-                    }
-
-                    transaction.Commit();
-                    return true;
-                }
-                catch
-                {
-                    transaction.Rollback();
-                    throw;
-                }
-            }
-
-            bool dropped = _enrolmentDao.UpdateEnrolmentStatus(enrolmentId, "Dropped", null);
-            if (dropped && wasEnrolled)
+            // If an Enrolled seat opened up, pick the first Waitlisted employee to promote atomically
+            if (wasEnrolled)
             {
                 List<Enrolment> courseEnrolments = _enrolmentDao.GetEnrolmentsByCourseId(enrolment.CourseId);
                 foreach (Enrolment candidate in courseEnrolments)
                 {
                     if (string.Equals(candidate.Status, "Waitlisted", StringComparison.OrdinalIgnoreCase))
                     {
-                        _enrolmentDao.UpdateEnrolmentStatus(candidate.EnrolmentId, "Enrolled", null);
+                        waitlistedEnrolmentIdToPromote = candidate.EnrolmentId;
                         break;
                     }
                 }
             }
 
-            return dropped;
+            return _enrolmentDao.DropEnrolmentAndPromoteWaitlisted(enrolmentId, waitlistedEnrolmentIdToPromote);
         }
 
         public Enrolment? PromoteNextWaitlisted(int courseId)
@@ -354,65 +296,10 @@ namespace SkillGap.Service
             }
 
             DateTime completionTime = DateTime.Now;
+            List<EmployeeSkill> skillsToAdd = new List<EmployeeSkill>();
+            List<EmployeeSkill> skillsToUpdate = new List<EmployeeSkill>();
 
-            if (_useDatabaseTransaction)
-            {
-                using SqlConnection conn = DBConnection.GetConnection();
-                conn.Open();
-                using SqlTransaction transaction = conn.BeginTransaction();
-
-                try
-                {
-                    bool statusUpdated = _enrolmentDao.UpdateEnrolmentStatus(
-                        enrolmentId, "Completed", completionTime, conn, transaction);
-
-                    if (!statusUpdated)
-                    {
-                        transaction.Rollback();
-                        return false;
-                    }
-
-                    // FR5 & BR3: Raise employee skill levels upon course completion
-                    foreach (CourseSkill courseSkill in mappedSkills)
-                    {
-                        EmployeeSkill? existingSkill = _employeeSkillDao.GetEmployeeSkill(
-                            enrolment.EmployeeId, courseSkill.SkillId, conn, transaction);
-
-                        if (existingSkill == null)
-                        {
-                            EmployeeSkill newSkill = new EmployeeSkill(
-                                0,
-                                enrolment.EmployeeId,
-                                courseSkill.SkillId,
-                                courseSkill.TargetLevel,
-                                completionTime);
-
-                            _employeeSkillDao.AddEmployeeSkill(newSkill, conn, transaction);
-                        }
-                        else if (existingSkill.CurrentLevel < courseSkill.TargetLevel)
-                        {
-                            existingSkill.CurrentLevel = courseSkill.TargetLevel;
-                            existingSkill.LastUpdated = completionTime;
-                            _employeeSkillDao.UpdateEmployeeSkill(existingSkill, conn, transaction);
-                        }
-                    }
-
-                    transaction.Commit();
-                    return true;
-                }
-                catch
-                {
-                    transaction.Rollback();
-                    throw;
-                }
-            }
-
-            bool updatedInMemory = _enrolmentDao.UpdateEnrolmentStatus(enrolmentId, "Completed", completionTime);
-            if (!updatedInMemory)
-            {
-                return false;
-            }
-
+            // FR5 & BR3: Prepare skill upgrades without downgrading higher existing skills
             foreach (CourseSkill courseSkill in mappedSkills)
             {
                 EmployeeSkill? existingSkill = _employeeSkillDao.GetEmployeeSkill(
@@ -420,24 +307,26 @@ namespace SkillGap.Service
 
                 if (existingSkill == null)
                 {
-                    EmployeeSkill newSkill = new EmployeeSkill(
+                    skillsToAdd.Add(new EmployeeSkill(
                         0,
                         enrolment.EmployeeId,
                         courseSkill.SkillId,
                         courseSkill.TargetLevel,
-                        completionTime);
-
-                    _employeeSkillDao.AddEmployeeSkill(newSkill);
+                        completionTime));
                 }
                 else if (existingSkill.CurrentLevel < courseSkill.TargetLevel)
                 {
                     existingSkill.CurrentLevel = courseSkill.TargetLevel;
                     existingSkill.LastUpdated = completionTime;
-                    _employeeSkillDao.UpdateEmployeeSkill(existingSkill);
+                    skillsToUpdate.Add(existingSkill);
                 }
             }
 
-            return true;
+            return _enrolmentDao.CompleteEnrolmentAndUpgradeSkills(
+                enrolmentId,
+                completionTime,
+                skillsToAdd,
+                skillsToUpdate);
         }
         #endregion
     }

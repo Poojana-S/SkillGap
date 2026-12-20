@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using SkillGap.Dao;
 using SkillGap.Entity;
 using SkillGap.Exceptions;
@@ -7,7 +6,6 @@ namespace SkillGap.Service
 {
     public class EmployeeSkillService : IEmployeeSkillService
     {
-        #region Fields & Constructors
         private readonly IEmployeeSkillDao _employeeSkillDao;
         private readonly IEmployeeDao _employeeDao;
         private readonly ISkillDao _skillDao;
@@ -17,16 +15,12 @@ namespace SkillGap.Service
         {
         }
 
-        public EmployeeSkillService(
-            IEmployeeSkillDao employeeSkillDao,
-            IEmployeeDao employeeDao,
-            ISkillDao skillDao)
+        public EmployeeSkillService(IEmployeeSkillDao employeeSkillDao,IEmployeeDao employeeDao,ISkillDao skillDao)
         {
             _employeeSkillDao = employeeSkillDao ?? throw new ArgumentNullException(nameof(employeeSkillDao));
             _employeeDao = employeeDao ?? throw new ArgumentNullException(nameof(employeeDao));
             _skillDao = skillDao ?? throw new ArgumentNullException(nameof(skillDao));
         }
-        #endregion
 
         #region Employee-Skill Business Operations
         public int AssignInitialSkill(EmployeeSkill employeeSkill)
@@ -48,22 +42,19 @@ namespace SkillGap.Service
 
             if (employeeSkill.CurrentLevel < 1 || employeeSkill.CurrentLevel > 5)
             {
-                throw new InvalidSkillLevelException(
-                    "Skill level must be between 1 and 5.");
+                throw new InvalidSkillLevelException("Skill level must be between 1 and 5.");
             }
 
             Employee? employee = _employeeDao.GetEmployeeById(employeeSkill.EmployeeId);
             if (employee == null)
             {
-                throw new RecordNotFoundException(
-                    $"Employee with ID {employeeSkill.EmployeeId} was not found.");
+                throw new RecordNotFoundException($"Employee with ID {employeeSkill.EmployeeId} was not found.");
             }
 
             Skill? skill = _skillDao.GetSkillById(employeeSkill.SkillId);
             if (skill == null)
             {
-                throw new RecordNotFoundException(
-                    $"Skill with ID {employeeSkill.SkillId} was not found.");
+                throw new RecordNotFoundException($"Skill with ID {employeeSkill.SkillId} was not found.");
             }
 
             EmployeeSkill? existing = _employeeSkillDao.GetEmployeeSkill(
@@ -78,15 +69,7 @@ namespace SkillGap.Service
 
             employeeSkill.LastUpdated = DateTime.Now;
 
-            try
-            {
-                return _employeeSkillDao.AddEmployeeSkill(employeeSkill);
-            }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627)
-            {
-                throw new BusinessRuleException(
-                    $"Skill ID {employeeSkill.SkillId} is already assigned to Employee ID {employeeSkill.EmployeeId}.", ex);
-            }
+            return _employeeSkillDao.AddEmployeeSkill(employeeSkill);
         }
 
         public List<EmployeeSkill> GetEmployeeSkillsByEmployeeId(int employeeId)
@@ -99,8 +82,7 @@ namespace SkillGap.Service
             Employee? employee = _employeeDao.GetEmployeeById(employeeId);
             if (employee == null)
             {
-                throw new RecordNotFoundException(
-                    $"Employee with ID {employeeId} was not found.");
+                throw new RecordNotFoundException($"Employee with ID {employeeId} was not found.");
             }
 
             return _employeeSkillDao.GetEmployeeSkillsByEmployeeId(employeeId);
@@ -121,22 +103,19 @@ namespace SkillGap.Service
             Employee? employee = _employeeDao.GetEmployeeById(employeeId);
             if (employee == null)
             {
-                throw new RecordNotFoundException(
-                    $"Employee with ID {employeeId} was not found.");
+                throw new RecordNotFoundException($"Employee with ID {employeeId} was not found.");
             }
 
             Skill? skill = _skillDao.GetSkillById(skillId);
             if (skill == null)
             {
-                throw new RecordNotFoundException(
-                    $"Skill with ID {skillId} was not found.");
+                throw new RecordNotFoundException($"Skill with ID {skillId} was not found.");
             }
 
             EmployeeSkill? employeeSkill = _employeeSkillDao.GetEmployeeSkill(employeeId, skillId);
             if (employeeSkill == null)
             {
-                throw new RecordNotFoundException(
-                    $"Employee ID {employeeId} does not have a recorded level for Skill ID {skillId}.");
+                throw new RecordNotFoundException($"Employee ID {employeeId} does not have a recorded level for Skill ID {skillId}.");
             }
 
             return employeeSkill;
@@ -161,22 +140,19 @@ namespace SkillGap.Service
 
             if (employeeSkill.CurrentLevel < 1 || employeeSkill.CurrentLevel > 5)
             {
-                throw new InvalidSkillLevelException(
-                    "Skill level must be between 1 and 5.");
+                throw new InvalidSkillLevelException("Skill level must be between 1 and 5.");
             }
 
             Employee? employee = _employeeDao.GetEmployeeById(employeeSkill.EmployeeId);
             if (employee == null)
             {
-                throw new RecordNotFoundException(
-                    $"Employee with ID {employeeSkill.EmployeeId} was not found.");
+                throw new RecordNotFoundException($"Employee with ID {employeeSkill.EmployeeId} was not found.");
             }
 
             Skill? skill = _skillDao.GetSkillById(employeeSkill.SkillId);
             if (skill == null)
             {
-                throw new RecordNotFoundException(
-                    $"Skill with ID {employeeSkill.SkillId} was not found.");
+                throw new RecordNotFoundException($"Skill with ID {employeeSkill.SkillId} was not found.");
             }
 
             EmployeeSkill? existing = _employeeSkillDao.GetEmployeeSkill(
@@ -187,8 +163,7 @@ namespace SkillGap.Service
             {
                 if (!isFromCourseCompletion)
                 {
-                    throw new RecordNotFoundException(
-                        $"Employee ID {employeeSkill.EmployeeId} does not have Skill ID {employeeSkill.SkillId} recorded yet.");
+                    throw new RecordNotFoundException($"Employee ID {employeeSkill.EmployeeId} does not have Skill ID {employeeSkill.SkillId} recorded yet.");
                 }
 
                 employeeSkill.LastUpdated = DateTime.Now;

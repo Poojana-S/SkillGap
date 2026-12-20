@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using SkillGap.Entity;
+using SkillGap.Exceptions;
 using SkillGap.Util;
 
 namespace SkillGap.Dao
@@ -14,18 +15,29 @@ namespace SkillGap.Dao
                 OUTPUT INSERTED.EmployeeId
                 VALUES (@FullName, @Email, @Department, @TargetRoleId);";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@FullName", employee.FullName);
-            cmd.Parameters.AddWithValue("@Email", employee.Email);
-            cmd.Parameters.AddWithValue("@Department", employee.Department);
-            cmd.Parameters.AddWithValue("@TargetRoleId", (object?)employee.TargetRoleId ?? DBNull.Value);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@FullName", employee.FullName);
+                cmd.Parameters.AddWithValue("@Email", employee.Email);
+                cmd.Parameters.AddWithValue("@Department", employee.Department);
+                cmd.Parameters.AddWithValue("@TargetRoleId", (object?)employee.TargetRoleId ?? DBNull.Value);
 
-            int newId = Convert.ToInt32(cmd.ExecuteScalar());
-            employee.EmployeeId = newId;
-            return newId;
+                int newId = Convert.ToInt32(cmd.ExecuteScalar());
+                employee.EmployeeId = newId;
+                return newId;
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                throw new RecordNotFoundException($"Target role ID {employee.TargetRoleId} does not exist.", ex);
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                throw new BusinessRuleException($"An employee with email '{employee.Email}' already exists.", ex);
+            }
         }
 
         public Employee? GetEmployeeById(int employeeId)
@@ -83,18 +95,29 @@ namespace SkillGap.Dao
                     TargetRoleId = @TargetRoleId
                 WHERE EmployeeId = @EmployeeId;";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@FullName", employee.FullName);
-            cmd.Parameters.AddWithValue("@Email", employee.Email);
-            cmd.Parameters.AddWithValue("@Department", employee.Department);
-            cmd.Parameters.AddWithValue("@TargetRoleId", (object?)employee.TargetRoleId ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@EmployeeId", employee.EmployeeId);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@FullName", employee.FullName);
+                cmd.Parameters.AddWithValue("@Email", employee.Email);
+                cmd.Parameters.AddWithValue("@Department", employee.Department);
+                cmd.Parameters.AddWithValue("@TargetRoleId", (object?)employee.TargetRoleId ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@EmployeeId", employee.EmployeeId);
 
-            int rowsAffected = cmd.ExecuteNonQuery();
-            return rowsAffected > 0;
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                throw new RecordNotFoundException($"Target role ID {employee.TargetRoleId} does not exist.", ex);
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                throw new BusinessRuleException($"An employee with email '{employee.Email}' already exists.", ex);
+            }
         }
 
         public bool DeleteEmployee(int employeeId)
@@ -103,14 +126,23 @@ namespace SkillGap.Dao
                 DELETE FROM Employees
                 WHERE EmployeeId = @EmployeeId;";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@EmployeeId", employeeId);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@EmployeeId", employeeId);
 
-            int rowsAffected = cmd.ExecuteNonQuery();
-            return rowsAffected > 0;
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                throw new BusinessRuleException(
+                    $"Cannot delete employee ID {employeeId} because they have existing skill records or course enrolments.",
+                    ex);
+            }
         }
         #endregion
 

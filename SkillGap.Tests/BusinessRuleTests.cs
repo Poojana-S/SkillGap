@@ -42,8 +42,7 @@ namespace SkillGap.Tests
                 _employeeDaoMock.Object,
                 _courseDaoMock.Object,
                 _courseSkillDaoMock.Object,
-                _employeeSkillDaoMock.Object,
-                useDatabaseTransaction: false);
+                _employeeSkillDaoMock.Object);
 
             _employeeSkillService = new EmployeeSkillService(
                 _employeeSkillDaoMock.Object,

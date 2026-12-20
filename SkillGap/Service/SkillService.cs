@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using SkillGap.Dao;
 using SkillGap.Entity;
 using SkillGap.Exceptions;
@@ -61,15 +60,7 @@ namespace SkillGap.Service
                 }
             }
 
-            try
-            {
-                return _skillDao.AddSkill(skill);
-            }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627)
-            {
-                throw new BusinessRuleException(
-                    $"A skill named '{skill.SkillName}' already exists.", ex);
-            }
+            return _skillDao.AddSkill(skill);
         }
 
         public Skill GetSkillById(int skillId)
@@ -147,15 +138,7 @@ namespace SkillGap.Service
                 }
             }
 
-            try
-            {
-                return _skillDao.UpdateSkill(skill);
-            }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627)
-            {
-                throw new BusinessRuleException(
-                    $"A skill named '{skill.SkillName}' already exists.", ex);
-            }
+            return _skillDao.UpdateSkill(skill);
         }
 
         public bool DeleteSkill(int skillId)
@@ -172,16 +155,7 @@ namespace SkillGap.Service
                     $"Skill with ID {skillId} was not found.");
             }
 
-            try
-            {
-                return _skillDao.DeleteSkill(skillId);
-            }
-            catch (SqlException ex) when (ex.Number == 547)
-            {
-                throw new BusinessRuleException(
-                    $"Cannot delete skill ID {skillId} because it is referenced by role requirements, employee skills, or courses.",
-                    ex);
-            }
+            return _skillDao.DeleteSkill(skillId);
         }
         #endregion
     }

@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using SkillGap.Entity;
+using SkillGap.Exceptions;
 using SkillGap.Util;
 
 namespace SkillGap.Dao
@@ -14,16 +15,23 @@ namespace SkillGap.Dao
                 OUTPUT INSERTED.RoleId
                 VALUES (@RoleName, @Description);";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@RoleName", role.RoleName);
-            cmd.Parameters.AddWithValue("@Description", (object?)role.Description ?? DBNull.Value);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@RoleName", role.RoleName);
+                cmd.Parameters.AddWithValue("@Description", (object?)role.Description ?? DBNull.Value);
 
-            int newId = Convert.ToInt32(cmd.ExecuteScalar());
-            role.RoleId = newId;
-            return newId;
+                int newId = Convert.ToInt32(cmd.ExecuteScalar());
+                role.RoleId = newId;
+                return newId;
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                throw new BusinessRuleException($"A role named '{role.RoleName}' already exists.", ex);
+            }
         }
 
         public Role? GetRoleById(int roleId)
@@ -79,16 +87,23 @@ namespace SkillGap.Dao
                     Description = @Description
                 WHERE RoleId = @RoleId;";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@RoleName", role.RoleName);
-            cmd.Parameters.AddWithValue("@Description", (object?)role.Description ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@RoleId", role.RoleId);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@RoleName", role.RoleName);
+                cmd.Parameters.AddWithValue("@Description", (object?)role.Description ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@RoleId", role.RoleId);
 
-            int rowsAffected = cmd.ExecuteNonQuery();
-            return rowsAffected > 0;
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                throw new BusinessRuleException($"A role named '{role.RoleName}' already exists.", ex);
+            }
         }
 
         public bool DeleteRole(int roleId)
@@ -97,14 +112,23 @@ namespace SkillGap.Dao
                 DELETE FROM Roles
                 WHERE RoleId = @RoleId;";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@RoleId", roleId);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@RoleId", roleId);
 
-            int rowsAffected = cmd.ExecuteNonQuery();
-            return rowsAffected > 0;
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                throw new BusinessRuleException(
+                    $"Cannot delete role ID {roleId} because it is referenced by employees or role skill requirements.",
+                    ex);
+            }
         }
         #endregion
 

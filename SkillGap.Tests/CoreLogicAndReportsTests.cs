@@ -41,8 +41,7 @@ namespace SkillGap.Tests
                 _employeeDaoMock.Object,
                 _courseDaoMock.Object,
                 _courseSkillDaoMock.Object,
-                _employeeSkillDaoMock.Object,
-                useDatabaseTransaction: false);
+                _employeeSkillDaoMock.Object);
 
             _skillGapService = new SkillGapService(
                 _skillGapDaoMock.Object,
@@ -62,18 +61,16 @@ namespace SkillGap.Tests
             var waitlisted = new Enrolment(3, employeeId: 3, courseId: 1, "Waitlisted", DateTime.Now.AddDays(-3), null);
 
             _enrolmentDaoMock.Setup(d => d.GetEnrolmentById(2)).Returns(enrolled);
-            _enrolmentDaoMock.Setup(d => d.UpdateEnrolmentStatus(2, "Dropped", null)).Returns(true);
             _enrolmentDaoMock.Setup(d => d.GetEnrolmentsByCourseId(1))
                 .Returns(new List<Enrolment> { enrolled, waitlisted });
-            _enrolmentDaoMock.Setup(d => d.UpdateEnrolmentStatus(3, "Enrolled", null)).Returns(true);
+            _enrolmentDaoMock.Setup(d => d.DropEnrolmentAndPromoteWaitlisted(2, 3)).Returns(true);
 
             // Act
             bool dropped = _enrolmentService.DropEnrolment(enrolmentId: 2);
 
             // Assert
             Assert.That(dropped, Is.True);
-            _enrolmentDaoMock.Verify(d => d.UpdateEnrolmentStatus(2, "Dropped", null), Times.Once);
-            _enrolmentDaoMock.Verify(d => d.UpdateEnrolmentStatus(3, "Enrolled", null), Times.Once);
+            _enrolmentDaoMock.Verify(d => d.DropEnrolmentAndPromoteWaitlisted(2, 3), Times.Once);
         }
 
         [Test]
@@ -89,11 +86,16 @@ namespace SkillGap.Tests
 
             _enrolmentDaoMock.Setup(d => d.GetEnrolmentById(1)).Returns(enrolment);
             _courseSkillDaoMock.Setup(d => d.GetCourseSkillsByCourseId(1)).Returns(mappedSkills);
-            _enrolmentDaoMock.Setup(d => d.UpdateEnrolmentStatus(1, "Completed", It.IsAny<DateTime?>())).Returns(true);
             _employeeSkillDaoMock.Setup(d => d.GetEmployeeSkill(1, 2))
                 .Returns(new EmployeeSkill(2, 1, 2, currentLevel: 1, DateTime.Now.AddDays(-10)));
             _employeeSkillDaoMock.Setup(d => d.GetEmployeeSkill(1, 3))
                 .Returns((EmployeeSkill?)null);
+            _enrolmentDaoMock.Setup(d => d.CompleteEnrolmentAndUpgradeSkills(
+                1,
+                It.IsAny<DateTime>(),
+                It.IsAny<List<EmployeeSkill>>(),
+                It.IsAny<List<EmployeeSkill>>()))
+                .Returns(true);
 
             // Act
             bool completed = _enrolmentService.MarkCourseCompleted(enrolmentId: 1);
@@ -101,13 +103,11 @@ namespace SkillGap.Tests
             // Assert
             Assert.That(completed, Is.True);
             _enrolmentDaoMock.Verify(
-                d => d.UpdateEnrolmentStatus(1, "Completed", It.Is<DateTime?>(dt => dt.HasValue)),
-                Times.Once);
-            _employeeSkillDaoMock.Verify(
-                d => d.UpdateEmployeeSkill(It.Is<EmployeeSkill>(es => es.SkillId == 2 && es.CurrentLevel == 4)),
-                Times.Once);
-            _employeeSkillDaoMock.Verify(
-                d => d.AddEmployeeSkill(It.Is<EmployeeSkill>(es => es.SkillId == 3 && es.CurrentLevel == 3)),
+                d => d.CompleteEnrolmentAndUpgradeSkills(
+                    1,
+                    It.IsAny<DateTime>(),
+                    It.Is<List<EmployeeSkill>>(add => add.Count == 1 && add[0].SkillId == 3 && add[0].CurrentLevel == 3),
+                    It.Is<List<EmployeeSkill>>(upd => upd.Count == 1 && upd[0].SkillId == 2 && upd[0].CurrentLevel == 4)),
                 Times.Once);
         }
 
@@ -176,9 +176,14 @@ namespace SkillGap.Tests
 
             _enrolmentDaoMock.Setup(d => d.GetEnrolmentById(8)).Returns(enrolment);
             _courseSkillDaoMock.Setup(d => d.GetCourseSkillsByCourseId(1)).Returns(mappedSkills);
-            _enrolmentDaoMock.Setup(d => d.UpdateEnrolmentStatus(8, "Completed", It.IsAny<DateTime?>())).Returns(true);
             _employeeSkillDaoMock.Setup(d => d.GetEmployeeSkill(1, 2))
                 .Returns(new EmployeeSkill(2, employeeId: 1, skillId: 2, currentLevel: 5, DateTime.Now.AddDays(-10)));
+            _enrolmentDaoMock.Setup(d => d.CompleteEnrolmentAndUpgradeSkills(
+                8,
+                It.IsAny<DateTime>(),
+                It.IsAny<List<EmployeeSkill>>(),
+                It.IsAny<List<EmployeeSkill>>()))
+                .Returns(true);
 
             // Act
             bool completed = _enrolmentService.MarkCourseCompleted(enrolmentId: 8);
@@ -186,10 +191,12 @@ namespace SkillGap.Tests
             // Assert
             Assert.That(completed, Is.True);
             _enrolmentDaoMock.Verify(
-                d => d.UpdateEnrolmentStatus(8, "Completed", It.Is<DateTime?>(dt => dt.HasValue)),
+                d => d.CompleteEnrolmentAndUpgradeSkills(
+                    8,
+                    It.IsAny<DateTime>(),
+                    It.Is<List<EmployeeSkill>>(add => add.Count == 0),
+                    It.Is<List<EmployeeSkill>>(upd => upd.Count == 0)),
                 Times.Once);
-            _employeeSkillDaoMock.Verify(d => d.UpdateEmployeeSkill(It.IsAny<EmployeeSkill>()), Times.Never);
-            _employeeSkillDaoMock.Verify(d => d.AddEmployeeSkill(It.IsAny<EmployeeSkill>()), Times.Never);
         }
 
         [Test]

@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using SkillGap.Entity;
+using SkillGap.Exceptions;
 using SkillGap.Util;
 
 namespace SkillGap.Dao
@@ -14,17 +15,25 @@ namespace SkillGap.Dao
                 OUTPUT INSERTED.CourseSkillId
                 VALUES (@CourseId, @SkillId, @TargetLevel);";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@CourseId", courseSkill.CourseId);
-            cmd.Parameters.AddWithValue("@SkillId", courseSkill.SkillId);
-            cmd.Parameters.AddWithValue("@TargetLevel", courseSkill.TargetLevel);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@CourseId", courseSkill.CourseId);
+                cmd.Parameters.AddWithValue("@SkillId", courseSkill.SkillId);
+                cmd.Parameters.AddWithValue("@TargetLevel", courseSkill.TargetLevel);
 
-            int newId = Convert.ToInt32(cmd.ExecuteScalar());
-            courseSkill.CourseSkillId = newId;
-            return newId;
+                int newId = Convert.ToInt32(cmd.ExecuteScalar());
+                courseSkill.CourseSkillId = newId;
+                return newId;
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                throw new BusinessRuleException(
+                    $"Skill ID {courseSkill.SkillId} is already mapped to Course ID {courseSkill.CourseId}.", ex);
+            }
         }
 
         public List<CourseSkill> GetCourseSkillsByCourseId(int courseId)

@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using SkillGap.Entity;
+using SkillGap.Exceptions;
 using SkillGap.Util;
 
 namespace SkillGap.Dao
@@ -14,19 +15,28 @@ namespace SkillGap.Dao
                 OUTPUT INSERTED.EnrolmentId
                 VALUES (@EmployeeId, @CourseId, @Status, @EnrolledDate, @CompletedDate);";
 
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
+            try
+            {
+                using SqlConnection conn = DBConnection.GetConnection();
+                conn.Open();
 
-            using SqlCommand cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@EmployeeId", enrolment.EmployeeId);
-            cmd.Parameters.AddWithValue("@CourseId", enrolment.CourseId);
-            cmd.Parameters.AddWithValue("@Status", enrolment.Status);
-            cmd.Parameters.AddWithValue("@EnrolledDate", enrolment.EnrolledDate);
-            cmd.Parameters.AddWithValue("@CompletedDate", (object?)enrolment.CompletedDate ?? DBNull.Value);
+                using SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@EmployeeId", enrolment.EmployeeId);
+                cmd.Parameters.AddWithValue("@CourseId", enrolment.CourseId);
+                cmd.Parameters.AddWithValue("@Status", enrolment.Status);
+                cmd.Parameters.AddWithValue("@EnrolledDate", enrolment.EnrolledDate);
+                cmd.Parameters.AddWithValue("@CompletedDate", (object?)enrolment.CompletedDate ?? DBNull.Value);
 
-            int newId = Convert.ToInt32(cmd.ExecuteScalar());
-            enrolment.EnrolmentId = newId;
-            return newId;
+                int newId = Convert.ToInt32(cmd.ExecuteScalar());
+                enrolment.EnrolmentId = newId;
+                return newId;
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                throw new DuplicateEnrolmentException(
+                    $"Employee ID {enrolment.EmployeeId} is already enrolled or waitlisted in Course ID {enrolment.CourseId} (BR2).",
+                    ex);
+            }
         }
 
         public Enrolment? GetEnrolmentById(int enrolmentId)
@@ -78,18 +88,6 @@ namespace SkillGap.Dao
 
         public List<Enrolment> GetEnrolmentsByCourseId(int courseId)
         {
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
-            return ExecuteGetEnrolmentsByCourseId(courseId, conn, null);
-        }
-
-        public List<Enrolment> GetEnrolmentsByCourseId(int courseId, SqlConnection conn, SqlTransaction transaction)
-        {
-            return ExecuteGetEnrolmentsByCourseId(courseId, conn, transaction);
-        }
-
-        private List<Enrolment> ExecuteGetEnrolmentsByCourseId(int courseId, SqlConnection conn, SqlTransaction? transaction)
-        {
             const string query = @"
                 SELECT EnrolmentId, EmployeeId, CourseId, Status, EnrolledDate, CompletedDate
                 FROM Enrolments
@@ -98,7 +96,10 @@ namespace SkillGap.Dao
 
             List<Enrolment> enrolments = new List<Enrolment>();
 
-            using SqlCommand cmd = new SqlCommand(query, conn, transaction);
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+
+            using SqlCommand cmd = new SqlCommand(query, conn);
             cmd.Parameters.AddWithValue("@CourseId", courseId);
 
             using SqlDataReader reader = cmd.ExecuteReader();
@@ -140,9 +141,81 @@ namespace SkillGap.Dao
             return ExecuteUpdateEnrolmentStatus(enrolmentId, status, completedDate, conn, null);
         }
 
-        public bool UpdateEnrolmentStatus(int enrolmentId, string status, DateTime? completedDate, SqlConnection conn, SqlTransaction transaction)
+        public bool DropEnrolmentAndPromoteWaitlisted(int enrolmentId, int? waitlistedEnrolmentIdToPromote)
         {
-            return ExecuteUpdateEnrolmentStatus(enrolmentId, status, completedDate, conn, transaction);
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+            using SqlTransaction transaction = conn.BeginTransaction();
+
+            try
+            {
+                bool dropped = ExecuteUpdateEnrolmentStatus(enrolmentId, "Dropped", null, conn, transaction);
+                if (!dropped)
+                {
+                    transaction.Rollback();
+                    return false;
+                }
+
+                if (waitlistedEnrolmentIdToPromote.HasValue)
+                {
+                    ExecuteUpdateEnrolmentStatus(
+                        waitlistedEnrolmentIdToPromote.Value,
+                        "Enrolled",
+                        null,
+                        conn,
+                        transaction);
+                }
+
+                transaction.Commit();
+                return true;
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
+        public bool CompleteEnrolmentAndUpgradeSkills(
+            int enrolmentId,
+            DateTime completionTime,
+            List<EmployeeSkill> skillsToAdd,
+            List<EmployeeSkill> skillsToUpdate)
+        {
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+            using SqlTransaction transaction = conn.BeginTransaction();
+
+            try
+            {
+                bool statusUpdated = ExecuteUpdateEnrolmentStatus(
+                    enrolmentId, "Completed", completionTime, conn, transaction);
+                if (!statusUpdated)
+                {
+                    transaction.Rollback();
+                    return false;
+                }
+
+                EmployeeSkillDao employeeSkillDao = new EmployeeSkillDao();
+
+                foreach (EmployeeSkill newSkill in skillsToAdd)
+                {
+                    employeeSkillDao.AddEmployeeSkill(newSkill, conn, transaction);
+                }
+
+                foreach (EmployeeSkill skillToUpdate in skillsToUpdate)
+                {
+                    employeeSkillDao.UpdateEmployeeSkill(skillToUpdate, conn, transaction);
+                }
+
+                transaction.Commit();
+                return true;
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
         }
 
         private bool ExecuteUpdateEnrolmentStatus(int enrolmentId, string status, DateTime? completedDate, SqlConnection conn, SqlTransaction? transaction)
@@ -164,24 +237,15 @@ namespace SkillGap.Dao
 
         public int GetEnrolledCountByCourseId(int courseId)
         {
-            using SqlConnection conn = DBConnection.GetConnection();
-            conn.Open();
-            return ExecuteGetEnrolledCountByCourseId(courseId, conn, null);
-        }
-
-        public int GetEnrolledCountByCourseId(int courseId, SqlConnection conn, SqlTransaction transaction)
-        {
-            return ExecuteGetEnrolledCountByCourseId(courseId, conn, transaction);
-        }
-
-        private int ExecuteGetEnrolledCountByCourseId(int courseId, SqlConnection conn, SqlTransaction? transaction)
-        {
             const string query = @"
                 SELECT COUNT(*)
                 FROM Enrolments
                 WHERE CourseId = @CourseId AND Status = 'Enrolled';";
 
-            using SqlCommand cmd = new SqlCommand(query, conn, transaction);
+            using SqlConnection conn = DBConnection.GetConnection();
+            conn.Open();
+
+            using SqlCommand cmd = new SqlCommand(query, conn);
             cmd.Parameters.AddWithValue("@CourseId", courseId);
 
             return Convert.ToInt32(cmd.ExecuteScalar());

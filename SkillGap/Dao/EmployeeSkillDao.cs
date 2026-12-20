@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using SkillGap.Entity;
+using SkillGap.Exceptions;
 using SkillGap.Util;
 
 namespace SkillGap.Dao
@@ -14,7 +15,7 @@ namespace SkillGap.Dao
             return ExecuteAddEmployeeSkill(employeeSkill, conn, null);
         }
 
-        public int AddEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction transaction)
+        internal int AddEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction transaction)
         {
             return ExecuteAddEmployeeSkill(employeeSkill, conn, transaction);
         }
@@ -26,15 +27,23 @@ namespace SkillGap.Dao
                 OUTPUT INSERTED.EmployeeSkillId
                 VALUES (@EmployeeId, @SkillId, @CurrentLevel, @LastUpdated);";
 
-            using SqlCommand cmd = new SqlCommand(query, conn, transaction);
-            cmd.Parameters.AddWithValue("@EmployeeId", employeeSkill.EmployeeId);
-            cmd.Parameters.AddWithValue("@SkillId", employeeSkill.SkillId);
-            cmd.Parameters.AddWithValue("@CurrentLevel", employeeSkill.CurrentLevel);
-            cmd.Parameters.AddWithValue("@LastUpdated", employeeSkill.LastUpdated);
+            try
+            {
+                using SqlCommand cmd = new SqlCommand(query, conn, transaction);
+                cmd.Parameters.AddWithValue("@EmployeeId", employeeSkill.EmployeeId);
+                cmd.Parameters.AddWithValue("@SkillId", employeeSkill.SkillId);
+                cmd.Parameters.AddWithValue("@CurrentLevel", employeeSkill.CurrentLevel);
+                cmd.Parameters.AddWithValue("@LastUpdated", employeeSkill.LastUpdated);
 
-            int newId = Convert.ToInt32(cmd.ExecuteScalar());
-            employeeSkill.EmployeeSkillId = newId;
-            return newId;
+                int newId = Convert.ToInt32(cmd.ExecuteScalar());
+                employeeSkill.EmployeeSkillId = newId;
+                return newId;
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                throw new BusinessRuleException(
+                    $"Skill ID {employeeSkill.SkillId} is already assigned to Employee ID {employeeSkill.EmployeeId}.", ex);
+            }
         }
 
         public List<EmployeeSkill> GetEmployeeSkillsByEmployeeId(int employeeId)
@@ -69,7 +78,7 @@ namespace SkillGap.Dao
             return ExecuteGetEmployeeSkill(employeeId, skillId, conn, null);
         }
 
-        public EmployeeSkill? GetEmployeeSkill(int employeeId, int skillId, SqlConnection conn, SqlTransaction transaction)
+        internal EmployeeSkill? GetEmployeeSkill(int employeeId, int skillId, SqlConnection conn, SqlTransaction transaction)
         {
             return ExecuteGetEmployeeSkill(employeeId, skillId, conn, transaction);
         }
@@ -101,7 +110,7 @@ namespace SkillGap.Dao
             return ExecuteUpdateEmployeeSkill(employeeSkill, conn, null);
         }
 
-        public bool UpdateEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction transaction)
+        internal bool UpdateEmployeeSkill(EmployeeSkill employeeSkill, SqlConnection conn, SqlTransaction transaction)
         {
             return ExecuteUpdateEmployeeSkill(employeeSkill, conn, transaction);
         }

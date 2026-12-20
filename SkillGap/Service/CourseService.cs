@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using SkillGap.Dao;
 using SkillGap.Entity;
 using SkillGap.Exceptions;
@@ -6,8 +5,7 @@ using SkillGap.Exceptions;
 namespace SkillGap.Service
 {
     public class CourseService : ICourseService
-    {
-        #region Fields & Constructors
+    {        
         private readonly ICourseDao _courseDao;
 
         public CourseService() : this(new CourseDao())
@@ -18,7 +16,6 @@ namespace SkillGap.Service
         {
             _courseDao = courseDao ?? throw new ArgumentNullException(nameof(courseDao));
         }
-        #endregion
 
         #region Course Business Operations
         public int AddCourse(Course course)
@@ -60,20 +57,11 @@ namespace SkillGap.Service
             {
                 if (string.Equals(existing.CourseTitle, course.CourseTitle, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new BusinessRuleException(
-                        $"A course titled '{course.CourseTitle}' already exists.");
+                    throw new BusinessRuleException($"A course titled '{course.CourseTitle}' already exists.");
                 }
             }
 
-            try
-            {
-                return _courseDao.AddCourse(course);
-            }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627)
-            {
-                throw new BusinessRuleException(
-                    $"A course titled '{course.CourseTitle}' already exists.", ex);
-            }
+            return _courseDao.AddCourse(course);
         }
 
         public Course GetCourseById(int courseId)
@@ -86,8 +74,7 @@ namespace SkillGap.Service
             Course? course = _courseDao.GetCourseById(courseId);
             if (course == null)
             {
-                throw new RecordNotFoundException(
-                    $"Course with ID {courseId} was not found.");
+                throw new RecordNotFoundException($"Course with ID {courseId} was not found.");
             }
 
             return course;
@@ -140,8 +127,7 @@ namespace SkillGap.Service
             Course? existingCourse = _courseDao.GetCourseById(course.CourseId);
             if (existingCourse == null)
             {
-                throw new RecordNotFoundException(
-                    $"Course with ID {course.CourseId} was not found.");
+                throw new RecordNotFoundException($"Course with ID {course.CourseId} was not found.");
             }
 
             List<Course> allCourses = _courseDao.GetAllCourses();
@@ -150,20 +136,11 @@ namespace SkillGap.Service
                 if (other.CourseId != course.CourseId &&
                     string.Equals(other.CourseTitle, course.CourseTitle, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new BusinessRuleException(
-                        $"A course titled '{course.CourseTitle}' already exists.");
+                    throw new BusinessRuleException($"A course titled '{course.CourseTitle}' already exists.");
                 }
             }
 
-            try
-            {
-                return _courseDao.UpdateCourse(course);
-            }
-            catch (SqlException ex) when (ex.Number is 2601 or 2627)
-            {
-                throw new BusinessRuleException(
-                    $"A course titled '{course.CourseTitle}' already exists.", ex);
-            }
+            return _courseDao.UpdateCourse(course);
         }
 
         public bool DeleteCourse(int courseId)
@@ -176,20 +153,10 @@ namespace SkillGap.Service
             Course? existingCourse = _courseDao.GetCourseById(courseId);
             if (existingCourse == null)
             {
-                throw new RecordNotFoundException(
-                    $"Course with ID {courseId} was not found.");
+                throw new RecordNotFoundException($"Course with ID {courseId} was not found.");
             }
 
-            try
-            {
-                return _courseDao.DeleteCourse(courseId);
-            }
-            catch (SqlException ex) when (ex.Number == 547)
-            {
-                throw new BusinessRuleException(
-                    $"Cannot delete course ID {courseId} because it has mapped skills or active/historical enrolments.",
-                    ex);
-            }
+            return _courseDao.DeleteCourse(courseId);
         }
 
         public List<Course> GetAvailableCourses()
