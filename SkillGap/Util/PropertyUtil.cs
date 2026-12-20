@@ -4,7 +4,7 @@ namespace SkillGap.Util
 {
     public class PropertyUtil
     {
-        public static string GetProprtyString()
+        public static string GetPropertyString()
         {
             IConfiguration configuration = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
