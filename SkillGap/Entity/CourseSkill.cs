@@ -2,14 +2,10 @@ namespace SkillGap.Entity
 {
     public class CourseSkill
     {
-        #region Private Fields
         private int _courseSkillId;
         private int _courseId;
         private int _skillId;
         private int _targetLevel;
-        #endregion
-
-        #region Constructors
         public CourseSkill() { }
 
         public CourseSkill(int courseSkillId, int courseId, int skillId, int targetLevel)
@@ -19,9 +15,6 @@ namespace SkillGap.Entity
             _skillId = skillId;
             _targetLevel = targetLevel;
         }
-        #endregion
-
-        #region Public Properties
 
         public int CourseSkillId
         {
@@ -46,6 +39,5 @@ namespace SkillGap.Entity
             get { return _targetLevel; }
             set { _targetLevel = value; }
         }
-        #endregion
     }
 }

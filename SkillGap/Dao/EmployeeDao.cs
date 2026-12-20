@@ -114,7 +114,6 @@ namespace SkillGap.Dao
         }
         #endregion
 
-        #region Mapping Helpers
         private static Employee MapReaderToEmployee(SqlDataReader reader)
         {
             int targetRoleOrdinal = reader.GetOrdinal("TargetRoleId");
@@ -130,6 +129,5 @@ namespace SkillGap.Dao
                 targetRoleId
             );
         }
-        #endregion
     }
 }

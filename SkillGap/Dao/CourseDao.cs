@@ -141,7 +141,6 @@ namespace SkillGap.Dao
         }
         #endregion
 
-        #region Mapping Helpers
         private static Course MapReaderToCourse(SqlDataReader reader)
         {
             return new Course(
@@ -152,6 +151,5 @@ namespace SkillGap.Dao
                 reader.GetDecimal(reader.GetOrdinal("CourseFee"))
             );
         }
-        #endregion
     }
 }

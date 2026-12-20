@@ -108,7 +108,6 @@ namespace SkillGap.Dao
         }
         #endregion
 
-        #region Mapping Helpers
         private static Role MapReaderToRole(SqlDataReader reader)
         {
             int descriptionOrdinal = reader.GetOrdinal("Description");
@@ -122,6 +121,5 @@ namespace SkillGap.Dao
                 description
             );
         }
-        #endregion
     }
 }

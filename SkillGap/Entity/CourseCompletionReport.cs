@@ -2,7 +2,6 @@ namespace SkillGap.Entity
 {
     public class CourseCompletionReport
     {
-        #region Private Fields
         private int _courseId;
         private string _courseTitle = string.Empty;
         private int _seatLimit;
@@ -11,9 +10,6 @@ namespace SkillGap.Entity
         private int _waitlistedCount;
         private int _droppedCount;
         private decimal _completionRatePercent;
-        #endregion
-
-        #region Constructors
         public CourseCompletionReport() { }
 
         public CourseCompletionReport(
@@ -35,9 +31,6 @@ namespace SkillGap.Entity
             _droppedCount = droppedCount;
             _completionRatePercent = completionRatePercent;
         }
-        #endregion
-
-        #region Public Properties
 
         public int CourseId
         {
@@ -86,6 +79,5 @@ namespace SkillGap.Entity
             get { return _completionRatePercent; }
             set { _completionRatePercent = value; }
         }
-        #endregion
     }
 }

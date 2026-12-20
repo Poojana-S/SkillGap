@@ -2,16 +2,12 @@ namespace SkillGap.Entity
 {
     public class RoleSkillDetail
     {
-        #region Private Fields
         private int _roleId;
         private string _roleName = string.Empty;
         private int _skillId;
         private string _skillName = string.Empty;
         private string _category = string.Empty;
         private int _requiredLevel;
-        #endregion
-
-        #region Constructors
         public RoleSkillDetail() { }
 
         public RoleSkillDetail(int roleId, string roleName, int skillId, string skillName, string category, int requiredLevel)
@@ -23,9 +19,6 @@ namespace SkillGap.Entity
             _category = category;
             _requiredLevel = requiredLevel;
         }
-        #endregion
-
-        #region Public Properties
 
         public int RoleId
         {
@@ -62,6 +55,5 @@ namespace SkillGap.Entity
             get { return _requiredLevel; }
             set { _requiredLevel = value; }
         }
-        #endregion
     }
 }

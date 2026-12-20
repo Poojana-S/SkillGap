@@ -2,15 +2,11 @@ namespace SkillGap.Entity
 {
     public class EmployeeSkill
     {
-        #region Private Fields
         private int _employeeSkillId;
         private int _employeeId;
         private int _skillId;
         private int _currentLevel;
         private DateTime _lastUpdated;
-        #endregion
-
-        #region Constructors
         public EmployeeSkill()
         {
             _lastUpdated = DateTime.Now;
@@ -24,9 +20,6 @@ namespace SkillGap.Entity
             _currentLevel = currentLevel;
             _lastUpdated = lastUpdated;
         }
-        #endregion
-
-        #region Public Properties
 
         public int EmployeeSkillId
         {
@@ -57,6 +50,5 @@ namespace SkillGap.Entity
             get { return _lastUpdated; }
             set { _lastUpdated = value; }
         }
-        #endregion
     }
 }

@@ -118,7 +118,6 @@ namespace SkillGap.Dao
         }
         #endregion
 
-        #region Mapping Helpers
         private static CourseSkill MapReaderToCourseSkill(SqlDataReader reader)
         {
             return new CourseSkill(
@@ -128,6 +127,5 @@ namespace SkillGap.Dao
                 reader.GetInt32(reader.GetOrdinal("TargetLevel"))
             );
         }
-        #endregion
     }
 }

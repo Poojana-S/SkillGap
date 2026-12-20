@@ -108,7 +108,6 @@ namespace SkillGap.Dao
         }
         #endregion
 
-        #region Mapping Helpers
         private static Skill MapReaderToSkill(SqlDataReader reader)
         {
             return new Skill(
@@ -117,6 +116,5 @@ namespace SkillGap.Dao
                 reader.GetString(reader.GetOrdinal("Category"))
             );
         }
-        #endregion
     }
 }

@@ -112,7 +112,6 @@ namespace SkillGap.Dao
         }
         #endregion
 
-        #region Mapping Helpers
         private static RoleSkill MapReaderToRoleSkill(SqlDataReader reader)
         {
             return new RoleSkill(
@@ -122,6 +121,5 @@ namespace SkillGap.Dao
                 reader.GetInt32(reader.GetOrdinal("RequiredLevel"))
             );
         }
-        #endregion
     }
 }

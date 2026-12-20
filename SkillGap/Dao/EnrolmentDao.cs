@@ -214,7 +214,6 @@ namespace SkillGap.Dao
         }
         #endregion
 
-        #region Mapping Helpers
         private static Enrolment MapReaderToEnrolment(SqlDataReader reader)
         {
             int completedDateOrdinal = reader.GetOrdinal("CompletedDate");
@@ -231,6 +230,5 @@ namespace SkillGap.Dao
                 completedDate
             );
         }
-        #endregion
     }
 }

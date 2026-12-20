@@ -142,7 +142,6 @@ namespace SkillGap.Dao
         }
         #endregion
 
-        #region Mapping Helpers
         private static EmployeeSkill MapReaderToEmployeeSkill(SqlDataReader reader)
         {
             return new EmployeeSkill(
@@ -153,6 +152,5 @@ namespace SkillGap.Dao
                 reader.GetDateTime(reader.GetOrdinal("LastUpdated"))
             );
         }
-        #endregion
     }
 }
