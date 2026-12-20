@@ -2,7 +2,6 @@ namespace SkillGap.Main
 {
     public static class ConsoleColorHelper
     {
-        #region Color Output Methods
         public static void WriteHeading(string message)
         {
             WriteColoredLine(message, ConsoleColor.Blue);
@@ -30,6 +29,5 @@ namespace SkillGap.Main
                 Console.ResetColor();
             }
         }
-        #endregion
     }
 }

@@ -20,18 +20,8 @@ namespace SkillGap.Main
         private readonly IReportService _reportService;
 
         public MainModule()
-            : this(
-                new EmployeeService(),
-                new RoleService(),
-                new SkillService(),
-                new RoleSkillService(),
-                new EmployeeSkillService(),
-                new CourseService(),
-                new CourseSkillService(),
-                new EnrolmentService(),
-                new SkillGapService(),
-                new ReportService())
         {
+
         }
 
         public MainModule(
@@ -129,34 +119,55 @@ namespace SkillGap.Main
                     switch (choice)
                     {
                         case "1":
-                            currentEmployee ??= PromptAndLoadEmployee();
+                            if (currentEmployee == null)
+                            {
+                                currentEmployee = PromptAndLoadEmployee();
+                            }
                             DisplayEmployeeProfile(currentEmployee.EmployeeId);
                             break;
                         case "2":
-                            currentEmployee ??= PromptAndLoadEmployee();
+                            if (currentEmployee == null)
+                            {
+                                currentEmployee = PromptAndLoadEmployee();
+                            }
                             DisplayEmployeeSkills(currentEmployee.EmployeeId);
                             break;
                         case "3":
-                            currentEmployee ??= PromptAndLoadEmployee();
+                            if (currentEmployee == null)
+                            {
+                                currentEmployee = PromptAndLoadEmployee();
+                            }
                             RunSkillGapAnalysisForEmployee(currentEmployee.EmployeeId);
                             break;
                         case "4":
                             DisplayAvailableCourses();
                             break;
                         case "5":
-                            currentEmployee ??= PromptAndLoadEmployee();
+                            if (currentEmployee == null)
+                            {
+                                currentEmployee = PromptAndLoadEmployee();
+                            }
                             EnrolEmployeeInCourse(currentEmployee.EmployeeId);
                             break;
                         case "6":
-                            currentEmployee ??= PromptAndLoadEmployee();
+                            if (currentEmployee == null)
+                            {
+                                currentEmployee = PromptAndLoadEmployee();
+                            }
                             DisplayEmployeeEnrolments(currentEmployee.EmployeeId);
                             break;
                         case "7":
-                            currentEmployee ??= PromptAndLoadEmployee();
+                            if (currentEmployee == null)
+                            {
+                                currentEmployee = PromptAndLoadEmployee();
+                            }
                             DisplayEmployeeLearningHistory(currentEmployee.EmployeeId);
                             break;
                         case "8":
-                            currentEmployee ??= PromptAndLoadEmployee();
+                            if (currentEmployee == null)
+                            {
+                                currentEmployee = PromptAndLoadEmployee();
+                            }
                             DropEmployeeEnrolment(currentEmployee.EmployeeId);
                             break;
                         case "9":
@@ -854,7 +865,6 @@ namespace SkillGap.Main
         }
         #endregion
 
-        #region Display & Workflow Helpers
         private void DisplayEmployeeProfile(int employeeId)
         {
             Employee emp = _employeeService.GetEmployeeById(employeeId);
@@ -1129,9 +1139,7 @@ namespace SkillGap.Main
                     $"{e.EnrolmentId,-4} {e.EmployeeId,-6} {e.CourseId,-9} {e.Status,-12} {e.EnrolledDate:yyyy-MM-dd}   {completedText,-12}");
             }
         }
-        #endregion
 
-        #region Input Helpers
         private static int ReadInt(string prompt)
         {
             while (true)
@@ -1187,6 +1195,5 @@ namespace SkillGap.Main
             Console.Write(prompt);
             return Console.ReadLine()?.Trim() ?? string.Empty;
         }
-        #endregion
     }
 }

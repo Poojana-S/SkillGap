@@ -4,7 +4,6 @@ namespace SkillGap.Main
 {
     public static class ReportPrinter
     {
-        #region Report Formatting Methods
         public static void PrintEmployeeSkillGapReport(List<EmployeeSkillGapReport> rows)
         {
             ConsoleColorHelper.WriteHeading("\n=== R1: Skill Gap Report Per Employee ===");
@@ -67,6 +66,5 @@ namespace SkillGap.Main
                     $"{row.SkillId,-4} {row.SkillName,-25} {row.Category,-15} {row.RolesRequiringSkill,-6} {row.AvgRequiredLevel,7:F2} {row.MaxRequiredLevel,7}");
             }
         }
-        #endregion
     }
 }
