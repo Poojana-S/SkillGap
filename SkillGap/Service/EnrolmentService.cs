@@ -6,7 +6,6 @@ namespace SkillGap.Service
 {
     public class EnrolmentService : IEnrolmentService
     {
-        #region Fields & Constructors
         private readonly IEnrolmentDao _enrolmentDao;
         private readonly IEmployeeDao _employeeDao;
         private readonly ICourseDao _courseDao;
@@ -36,7 +35,6 @@ namespace SkillGap.Service
             _courseSkillDao = courseSkillDao ?? throw new ArgumentNullException(nameof(courseSkillDao));
             _employeeSkillDao = employeeSkillDao ?? throw new ArgumentNullException(nameof(employeeSkillDao));
         }
-        #endregion
 
         #region Enrolment Business Operations
         public Enrolment EnrolEmployee(int employeeId, int courseId)

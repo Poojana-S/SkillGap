@@ -6,7 +6,6 @@ namespace SkillGap.Service
 {
     public class SkillGapService : ISkillGapService
     {
-        #region Fields & Constructors
         private readonly ISkillGapDao _skillGapDao;
         private readonly IEmployeeDao _employeeDao;
         private readonly IRoleDao _roleDao;
@@ -25,7 +24,6 @@ namespace SkillGap.Service
             _employeeDao = employeeDao ?? throw new ArgumentNullException(nameof(employeeDao));
             _roleDao = roleDao ?? throw new ArgumentNullException(nameof(roleDao));
         }
-        #endregion
 
         #region Skill-Gap Analysis Operations
         public SkillGapAnalysisResult AnalyzeSkillGap(int employeeId, int targetRoleId)
