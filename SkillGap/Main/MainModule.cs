@@ -20,8 +20,18 @@ namespace SkillGap.Main
         private readonly IReportService _reportService;
 
         public MainModule()
+            : this(
+                new EmployeeService(),
+                new RoleService(),
+                new SkillService(),
+                new RoleSkillService(),
+                new EmployeeSkillService(),
+                new CourseService(),
+                new CourseSkillService(),
+                new EnrolmentService(),
+                new SkillGapService(),
+                new ReportService())
         {
-
         }
 
         public MainModule(
