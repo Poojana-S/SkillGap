@@ -6,7 +6,6 @@ namespace SkillGap.Service
 {
     public class RoleSkillService : IRoleSkillService
     {
-        #region Fields & Constructors
         private readonly IRoleSkillDao _roleSkillDao;
         private readonly IRoleDao _roleDao;
         private readonly ISkillDao _skillDao;
@@ -21,9 +20,7 @@ namespace SkillGap.Service
             _roleDao = roleDao ?? throw new ArgumentNullException(nameof(roleDao));
             _skillDao = skillDao ?? throw new ArgumentNullException(nameof(skillDao));
         }
-        #endregion
 
-        #region Role-Skill Business Operations
         public int AddRoleSkill(RoleSkill roleSkill)
         {
             if (roleSkill == null)
@@ -170,6 +167,5 @@ namespace SkillGap.Service
 
             return _roleSkillDao.RemoveRoleSkill(roleId, skillId);
         }
-        #endregion
     }
 }

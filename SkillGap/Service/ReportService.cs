@@ -5,7 +5,6 @@ namespace SkillGap.Service
 {
     public class ReportService : IReportService
     {
-        #region Fields & Constructors
         private readonly IReportDao _reportDao;
 
         public ReportService() : this(new ReportDao())
@@ -16,9 +15,7 @@ namespace SkillGap.Service
         {
             _reportDao = reportDao ?? throw new ArgumentNullException(nameof(reportDao));
         }
-        #endregion
 
-        #region Report Operations
         public List<EmployeeSkillGapReport> GetEmployeeSkillGapReport()
         {
             return _reportDao.GetEmployeeSkillGapReport();
@@ -33,6 +30,5 @@ namespace SkillGap.Service
         {
             return _reportDao.GetMostRequiredSkillsReport();
         }
-        #endregion
     }
 }
