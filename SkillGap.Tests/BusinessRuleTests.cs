@@ -10,7 +10,6 @@ namespace SkillGap.Tests
     [TestFixture]
     public class BusinessRuleTests
     {
-        #region Fields & Test Setup
         private Mock<IEnrolmentDao> _enrolmentDaoMock = null!;
         private Mock<IEmployeeDao> _employeeDaoMock = null!;
         private Mock<ICourseDao> _courseDaoMock = null!;
@@ -59,7 +58,6 @@ namespace SkillGap.Tests
                 _courseDaoMock.Object,
                 _skillDaoMock.Object);
         }
-        #endregion
 
         #region Business Rule Tests (TC01-TC04)
         [Test]

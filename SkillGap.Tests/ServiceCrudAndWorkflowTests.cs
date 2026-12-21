@@ -10,7 +10,6 @@ namespace SkillGap.Tests
     [TestFixture]
     public class ServiceCrudAndWorkflowTests
     {
-        #region Fields & Test Setup
         private Mock<IEmployeeDao> _employeeDaoMock = null!;
         private Mock<IRoleDao> _roleDaoMock = null!;
         private Mock<ISkillDao> _skillDaoMock = null!;
@@ -58,8 +57,7 @@ namespace SkillGap.Tests
                 _courseSkillDaoMock.Object,
                 _employeeSkillDaoMock.Object);
             _skillGapService = new SkillGapService(_skillGapDaoMock.Object, _employeeDaoMock.Object, _roleDaoMock.Object);
-        }
-        #endregion
+        }        
 
         #region RoleService Tests
         [Test]

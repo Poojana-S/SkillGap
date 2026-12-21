@@ -10,7 +10,6 @@ namespace SkillGap.Tests
     [TestFixture]
     public class CoreLogicAndReportsTests
     {
-        #region Fields & Test Setup
         private Mock<IEnrolmentDao> _enrolmentDaoMock = null!;
         private Mock<IEmployeeDao> _employeeDaoMock = null!;
         private Mock<ICourseDao> _courseDaoMock = null!;
@@ -50,7 +49,6 @@ namespace SkillGap.Tests
 
             _reportService = new ReportService(_reportDaoMock.Object);
         }
-        #endregion
 
         #region Core Logic & Reports Tests (TC05-TC06)
         [Test]

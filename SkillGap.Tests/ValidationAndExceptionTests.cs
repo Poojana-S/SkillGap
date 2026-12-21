@@ -10,7 +10,6 @@ namespace SkillGap.Tests
     [TestFixture]
     public class ValidationAndExceptionTests
     {
-        #region Fields & Test Setup
         private Mock<IEmployeeDao> _employeeDaoMock = null!;
         private Mock<IRoleDao> _roleDaoMock = null!;
         private Mock<ISkillDao> _skillDaoMock = null!;
@@ -53,8 +52,7 @@ namespace SkillGap.Tests
                 _courseDaoMock.Object,
                 _courseSkillDaoMock.Object,
                 _employeeSkillDaoMock.Object);
-        }
-        #endregion
+        }        
 
         #region Validation & Exception Tests (TC07-TC08)
         [Test]
