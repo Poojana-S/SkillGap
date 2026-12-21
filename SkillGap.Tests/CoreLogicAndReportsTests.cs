@@ -10,71 +10,57 @@ namespace SkillGap.Tests
     [TestFixture]
     public class CoreLogicAndReportsTests
     {
-        private Mock<IEnrolmentDao> _enrolmentDaoMock = null!;
-        private Mock<IEmployeeDao> _employeeDaoMock = null!;
-        private Mock<ICourseDao> _courseDaoMock = null!;
-        private Mock<ICourseSkillDao> _courseSkillDaoMock = null!;
-        private Mock<IEmployeeSkillDao> _employeeSkillDaoMock = null!;
-        private Mock<IRoleDao> _roleDaoMock = null!;
-        private Mock<ISkillGapDao> _skillGapDaoMock = null!;
-        private Mock<IReportDao> _reportDaoMock = null!;
-
-        private IEnrolmentService _enrolmentService = null!;
-        private ISkillGapService _skillGapService = null!;
-        private IReportService _reportService = null!;
-
-        [SetUp]
-        public void SetUp()
-        {
-            _enrolmentDaoMock = new Mock<IEnrolmentDao>();
-            _employeeDaoMock = new Mock<IEmployeeDao>();
-            _courseDaoMock = new Mock<ICourseDao>();
-            _courseSkillDaoMock = new Mock<ICourseSkillDao>();
-            _employeeSkillDaoMock = new Mock<IEmployeeSkillDao>();
-            _roleDaoMock = new Mock<IRoleDao>();
-            _skillGapDaoMock = new Mock<ISkillGapDao>();
-            _reportDaoMock = new Mock<IReportDao>();
-
-            _enrolmentService = new EnrolmentService(
-                _enrolmentDaoMock.Object,
-                _employeeDaoMock.Object,
-                _courseDaoMock.Object,
-                _courseSkillDaoMock.Object,
-                _employeeSkillDaoMock.Object);
-
-            _skillGapService = new SkillGapService(
-                _skillGapDaoMock.Object,
-                _employeeDaoMock.Object,
-                _roleDaoMock.Object);
-
-            _reportService = new ReportService(_reportDaoMock.Object);
-        }
-
         #region Core Logic & Reports Tests (TC05-TC06)
         [Test]
         public void TC05_Lifecycle_DropEnrolledEmployee_ShouldPromoteFirstWaitlisted()
         {
             // Arrange
+            var enrolmentDaoMock = new Mock<IEnrolmentDao>();
+            var employeeDaoMock = new Mock<IEmployeeDao>();
+            var courseDaoMock = new Mock<ICourseDao>();
+            var courseSkillDaoMock = new Mock<ICourseSkillDao>();
+            var employeeSkillDaoMock = new Mock<IEmployeeSkillDao>();
+
+            var enrolmentService = new EnrolmentService(
+                enrolmentDaoMock.Object,
+                employeeDaoMock.Object,
+                courseDaoMock.Object,
+                courseSkillDaoMock.Object,
+                employeeSkillDaoMock.Object);
+
             var enrolled = new Enrolment(2, employeeId: 2, courseId: 1, "Enrolled", DateTime.Now.AddDays(-4), null);
             var waitlisted = new Enrolment(3, employeeId: 3, courseId: 1, "Waitlisted", DateTime.Now.AddDays(-3), null);
 
-            _enrolmentDaoMock.Setup(d => d.GetEnrolmentById(2)).Returns(enrolled);
-            _enrolmentDaoMock.Setup(d => d.GetEnrolmentsByCourseId(1))
+            enrolmentDaoMock.Setup(d => d.GetEnrolmentById(2)).Returns(enrolled);
+            enrolmentDaoMock.Setup(d => d.GetEnrolmentsByCourseId(1))
                 .Returns(new List<Enrolment> { enrolled, waitlisted });
-            _enrolmentDaoMock.Setup(d => d.DropEnrolmentAndPromoteWaitlisted(2, 3)).Returns(true);
+            enrolmentDaoMock.Setup(d => d.DropEnrolmentAndPromoteWaitlisted(2, 3)).Returns(true);
 
             // Act
-            bool dropped = _enrolmentService.DropEnrolment(enrolmentId: 2);
+            var dropped = enrolmentService.DropEnrolment(enrolmentId: 2);
 
             // Assert
             Assert.That(dropped, Is.True);
-            _enrolmentDaoMock.Verify(d => d.DropEnrolmentAndPromoteWaitlisted(2, 3), Times.Once);
+            enrolmentDaoMock.Verify(d => d.DropEnrolmentAndPromoteWaitlisted(2, 3), Times.Once);
         }
 
         [Test]
         public void TC05_Lifecycle_MarkCourseCompleted_ShouldUpdateStatusAndUpgradeRelevantSkills()
         {
             // Arrange
+            var enrolmentDaoMock = new Mock<IEnrolmentDao>();
+            var employeeDaoMock = new Mock<IEmployeeDao>();
+            var courseDaoMock = new Mock<ICourseDao>();
+            var courseSkillDaoMock = new Mock<ICourseSkillDao>();
+            var employeeSkillDaoMock = new Mock<IEmployeeSkillDao>();
+
+            var enrolmentService = new EnrolmentService(
+                enrolmentDaoMock.Object,
+                employeeDaoMock.Object,
+                courseDaoMock.Object,
+                courseSkillDaoMock.Object,
+                employeeSkillDaoMock.Object);
+
             var enrolment = new Enrolment(1, employeeId: 1, courseId: 1, "Enrolled", DateTime.Now.AddDays(-5), null);
             var mappedSkills = new List<CourseSkill>
             {
@@ -82,13 +68,13 @@ namespace SkillGap.Tests
                 new CourseSkill(2, courseId: 1, skillId: 3, targetLevel: 3)
             };
 
-            _enrolmentDaoMock.Setup(d => d.GetEnrolmentById(1)).Returns(enrolment);
-            _courseSkillDaoMock.Setup(d => d.GetCourseSkillsByCourseId(1)).Returns(mappedSkills);
-            _employeeSkillDaoMock.Setup(d => d.GetEmployeeSkill(1, 2))
+            enrolmentDaoMock.Setup(d => d.GetEnrolmentById(1)).Returns(enrolment);
+            courseSkillDaoMock.Setup(d => d.GetCourseSkillsByCourseId(1)).Returns(mappedSkills);
+            employeeSkillDaoMock.Setup(d => d.GetEmployeeSkill(1, 2))
                 .Returns(new EmployeeSkill(2, 1, 2, currentLevel: 1, DateTime.Now.AddDays(-10)));
-            _employeeSkillDaoMock.Setup(d => d.GetEmployeeSkill(1, 3))
+            employeeSkillDaoMock.Setup(d => d.GetEmployeeSkill(1, 3))
                 .Returns((EmployeeSkill?)null);
-            _enrolmentDaoMock.Setup(d => d.CompleteEnrolmentAndUpgradeSkills(
+            enrolmentDaoMock.Setup(d => d.CompleteEnrolmentAndUpgradeSkills(
                 1,
                 It.IsAny<DateTime>(),
                 It.IsAny<List<EmployeeSkill>>(),
@@ -96,11 +82,11 @@ namespace SkillGap.Tests
                 .Returns(true);
 
             // Act
-            bool completed = _enrolmentService.MarkCourseCompleted(enrolmentId: 1);
+            var completed = enrolmentService.MarkCourseCompleted(enrolmentId: 1);
 
             // Assert
             Assert.That(completed, Is.True);
-            _enrolmentDaoMock.Verify(
+            enrolmentDaoMock.Verify(
                 d => d.CompleteEnrolmentAndUpgradeSkills(
                     1,
                     It.IsAny<DateTime>(),
@@ -113,16 +99,33 @@ namespace SkillGap.Tests
         public void TC05_Lifecycle_MarkWaitlistedAsCompleted_ShouldThrowBusinessRuleException()
         {
             // Arrange
-            _enrolmentDaoMock.Setup(d => d.GetEnrolmentById(3))
+            var enrolmentDaoMock = new Mock<IEnrolmentDao>();
+            var employeeDaoMock = new Mock<IEmployeeDao>();
+            var courseDaoMock = new Mock<ICourseDao>();
+            var courseSkillDaoMock = new Mock<ICourseSkillDao>();
+            var employeeSkillDaoMock = new Mock<IEmployeeSkillDao>();
+
+            var enrolmentService = new EnrolmentService(
+                enrolmentDaoMock.Object,
+                employeeDaoMock.Object,
+                courseDaoMock.Object,
+                courseSkillDaoMock.Object,
+                employeeSkillDaoMock.Object);
+
+            enrolmentDaoMock.Setup(d => d.GetEnrolmentById(3))
                 .Returns(new Enrolment(3, employeeId: 3, courseId: 1, "Waitlisted", DateTime.Now.AddDays(-3), null));
 
             // Act
-            Action act = () => _enrolmentService.MarkCourseCompleted(enrolmentId: 3);
+            Action act = () => enrolmentService.MarkCourseCompleted(enrolmentId: 3);
 
             // Assert
             Assert.That(act, Throws.TypeOf<BusinessRuleException>());
-            _enrolmentDaoMock.Verify(
-                d => d.UpdateEnrolmentStatus(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime?>()),
+            enrolmentDaoMock.Verify(
+                d => d.CompleteEnrolmentAndUpgradeSkills(
+                    It.IsAny<int>(),
+                    It.IsAny<DateTime>(),
+                    It.IsAny<List<EmployeeSkill>>(),
+                    It.IsAny<List<EmployeeSkill>>()),
                 Times.Never);
         }
 
@@ -131,16 +134,29 @@ namespace SkillGap.Tests
         public void TC05_Lifecycle_DropEnrolment_WhenCompletedOrDropped_ShouldThrowBusinessRuleException(string existingStatus)
         {
             // Arrange
-            _enrolmentDaoMock.Setup(d => d.GetEnrolmentById(6))
+            var enrolmentDaoMock = new Mock<IEnrolmentDao>();
+            var employeeDaoMock = new Mock<IEmployeeDao>();
+            var courseDaoMock = new Mock<ICourseDao>();
+            var courseSkillDaoMock = new Mock<ICourseSkillDao>();
+            var employeeSkillDaoMock = new Mock<IEmployeeSkillDao>();
+
+            var enrolmentService = new EnrolmentService(
+                enrolmentDaoMock.Object,
+                employeeDaoMock.Object,
+                courseDaoMock.Object,
+                courseSkillDaoMock.Object,
+                employeeSkillDaoMock.Object);
+
+            enrolmentDaoMock.Setup(d => d.GetEnrolmentById(6))
                 .Returns(new Enrolment(6, employeeId: 2, courseId: 1, existingStatus, DateTime.Now.AddDays(-5), null));
 
             // Act
-            Action act = () => _enrolmentService.DropEnrolment(enrolmentId: 6);
+            Action act = () => enrolmentService.DropEnrolment(enrolmentId: 6);
 
             // Assert
             Assert.That(act, Throws.TypeOf<BusinessRuleException>());
-            _enrolmentDaoMock.Verify(
-                d => d.UpdateEnrolmentStatus(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime?>()),
+            enrolmentDaoMock.Verify(
+                d => d.DropEnrolmentAndPromoteWaitlisted(It.IsAny<int>(), It.IsAny<int?>()),
                 Times.Never);
         }
 
@@ -149,16 +165,33 @@ namespace SkillGap.Tests
         public void TC05_Lifecycle_MarkCourseCompleted_WhenAlreadyCompletedOrDropped_ShouldThrowBusinessRuleException(string existingStatus)
         {
             // Arrange
-            _enrolmentDaoMock.Setup(d => d.GetEnrolmentById(7))
+            var enrolmentDaoMock = new Mock<IEnrolmentDao>();
+            var employeeDaoMock = new Mock<IEmployeeDao>();
+            var courseDaoMock = new Mock<ICourseDao>();
+            var courseSkillDaoMock = new Mock<ICourseSkillDao>();
+            var employeeSkillDaoMock = new Mock<IEmployeeSkillDao>();
+
+            var enrolmentService = new EnrolmentService(
+                enrolmentDaoMock.Object,
+                employeeDaoMock.Object,
+                courseDaoMock.Object,
+                courseSkillDaoMock.Object,
+                employeeSkillDaoMock.Object);
+
+            enrolmentDaoMock.Setup(d => d.GetEnrolmentById(7))
                 .Returns(new Enrolment(7, employeeId: 2, courseId: 1, existingStatus, DateTime.Now.AddDays(-5), null));
 
             // Act
-            Action act = () => _enrolmentService.MarkCourseCompleted(enrolmentId: 7);
+            Action act = () => enrolmentService.MarkCourseCompleted(enrolmentId: 7);
 
             // Assert
             Assert.That(act, Throws.TypeOf<BusinessRuleException>());
-            _enrolmentDaoMock.Verify(
-                d => d.UpdateEnrolmentStatus(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime?>()),
+            enrolmentDaoMock.Verify(
+                d => d.CompleteEnrolmentAndUpgradeSkills(
+                    It.IsAny<int>(),
+                    It.IsAny<DateTime>(),
+                    It.IsAny<List<EmployeeSkill>>(),
+                    It.IsAny<List<EmployeeSkill>>()),
                 Times.Never);
         }
 
@@ -166,17 +199,30 @@ namespace SkillGap.Tests
         public void TC05_Lifecycle_MarkCourseCompleted_WhenExistingSkillIsHigher_ShouldNotDowngrade()
         {
             // Arrange
+            var enrolmentDaoMock = new Mock<IEnrolmentDao>();
+            var employeeDaoMock = new Mock<IEmployeeDao>();
+            var courseDaoMock = new Mock<ICourseDao>();
+            var courseSkillDaoMock = new Mock<ICourseSkillDao>();
+            var employeeSkillDaoMock = new Mock<IEmployeeSkillDao>();
+
+            var enrolmentService = new EnrolmentService(
+                enrolmentDaoMock.Object,
+                employeeDaoMock.Object,
+                courseDaoMock.Object,
+                courseSkillDaoMock.Object,
+                employeeSkillDaoMock.Object);
+
             var enrolment = new Enrolment(8, employeeId: 1, courseId: 1, "Enrolled", DateTime.Now.AddDays(-4), null);
             var mappedSkills = new List<CourseSkill>
             {
                 new CourseSkill(1, courseId: 1, skillId: 2, targetLevel: 3)
             };
 
-            _enrolmentDaoMock.Setup(d => d.GetEnrolmentById(8)).Returns(enrolment);
-            _courseSkillDaoMock.Setup(d => d.GetCourseSkillsByCourseId(1)).Returns(mappedSkills);
-            _employeeSkillDaoMock.Setup(d => d.GetEmployeeSkill(1, 2))
+            enrolmentDaoMock.Setup(d => d.GetEnrolmentById(8)).Returns(enrolment);
+            courseSkillDaoMock.Setup(d => d.GetCourseSkillsByCourseId(1)).Returns(mappedSkills);
+            employeeSkillDaoMock.Setup(d => d.GetEmployeeSkill(1, 2))
                 .Returns(new EmployeeSkill(2, employeeId: 1, skillId: 2, currentLevel: 5, DateTime.Now.AddDays(-10)));
-            _enrolmentDaoMock.Setup(d => d.CompleteEnrolmentAndUpgradeSkills(
+            enrolmentDaoMock.Setup(d => d.CompleteEnrolmentAndUpgradeSkills(
                 8,
                 It.IsAny<DateTime>(),
                 It.IsAny<List<EmployeeSkill>>(),
@@ -184,11 +230,11 @@ namespace SkillGap.Tests
                 .Returns(true);
 
             // Act
-            bool completed = _enrolmentService.MarkCourseCompleted(enrolmentId: 8);
+            var completed = enrolmentService.MarkCourseCompleted(enrolmentId: 8);
 
             // Assert
             Assert.That(completed, Is.True);
-            _enrolmentDaoMock.Verify(
+            enrolmentDaoMock.Verify(
                 d => d.CompleteEnrolmentAndUpgradeSkills(
                     8,
                     It.IsAny<DateTime>(),
@@ -201,11 +247,20 @@ namespace SkillGap.Tests
         public void TC05_Calculation_Set1_MissingAndPartialSkills_ShouldComputeExactGapScore()
         {
             // Arrange
-            _employeeDaoMock.Setup(d => d.GetEmployeeById(1))
+            var skillGapDaoMock = new Mock<ISkillGapDao>();
+            var employeeDaoMock = new Mock<IEmployeeDao>();
+            var roleDaoMock = new Mock<IRoleDao>();
+
+            var skillGapService = new SkillGapService(
+                skillGapDaoMock.Object,
+                employeeDaoMock.Object,
+                roleDaoMock.Object);
+
+            employeeDaoMock.Setup(d => d.GetEmployeeById(1))
                 .Returns(new Employee(1, "Aarav Sharma", "aarav@company.com", "Engineering", 1));
-            _roleDaoMock.Setup(d => d.GetRoleById(1))
+            roleDaoMock.Setup(d => d.GetRoleById(1))
                 .Returns(new Role(1, "Junior Backend Developer", "Backend APIs"));
-            _skillGapDaoMock.Setup(d => d.GetEmployeeVsRoleSkillData(1, 1))
+            skillGapDaoMock.Setup(d => d.GetEmployeeVsRoleSkillData(1, 1))
                 .Returns(new List<SkillGapDetail>
                 {
                     new SkillGapDetail(1, "Aarav Sharma", 1, "Junior Backend Developer", 1, "C# Programming", "Programming", requiredLevel: 3, currentLevel: 3),
@@ -214,7 +269,7 @@ namespace SkillGap.Tests
                 });
 
             // Act
-            SkillGapAnalysisResult result = _skillGapService.AnalyzeSkillGap(employeeId: 1, targetRoleId: 1);
+            var result = skillGapService.AnalyzeSkillGap(employeeId: 1, targetRoleId: 1);
 
             // Assert
             Assert.That(result.TotalGapScore, Is.EqualTo(4));
@@ -228,12 +283,21 @@ namespace SkillGap.Tests
         public void TC05_Calculation_Set2_ExceedingSkillShouldFloorAtZero_AndCourseReducesGap()
         {
             // Arrange
-            _employeeDaoMock.Setup(d => d.GetEmployeeById(2))
+            var skillGapDaoMock = new Mock<ISkillGapDao>();
+            var employeeDaoMock = new Mock<IEmployeeDao>();
+            var roleDaoMock = new Mock<IRoleDao>();
+
+            var skillGapService = new SkillGapService(
+                skillGapDaoMock.Object,
+                employeeDaoMock.Object,
+                roleDaoMock.Object);
+
+            employeeDaoMock.Setup(d => d.GetEmployeeById(2))
                 .Returns(new Employee(2, "Priya Nair", "priya@company.com", "Engineering", 2));
-            _roleDaoMock.Setup(d => d.GetRoleById(2))
+            roleDaoMock.Setup(d => d.GetRoleById(2))
                 .Returns(new Role(2, "Senior Backend Developer", "Senior Backend"));
 
-            _skillGapDaoMock.SetupSequence(d => d.GetEmployeeVsRoleSkillData(2, 2))
+            skillGapDaoMock.SetupSequence(d => d.GetEmployeeVsRoleSkillData(2, 2))
                 .Returns(new List<SkillGapDetail>
                 {
                     new SkillGapDetail(2, "Priya Nair", 2, "Senior Backend Developer", 1, "C# Programming", "Programming", requiredLevel: 4, currentLevel: 5),
@@ -248,8 +312,8 @@ namespace SkillGap.Tests
                 });
 
             // Act
-            SkillGapAnalysisResult before = _skillGapService.AnalyzeSkillGap(employeeId: 2, targetRoleId: 2);
-            SkillGapAnalysisResult after = _skillGapService.AnalyzeSkillGap(employeeId: 2, targetRoleId: 2);
+            var before = skillGapService.AnalyzeSkillGap(employeeId: 2, targetRoleId: 2);
+            var after = skillGapService.AnalyzeSkillGap(employeeId: 2, targetRoleId: 2);
 
             // Assert
             Assert.That(before.TotalGapScore, Is.EqualTo(6));
@@ -261,63 +325,72 @@ namespace SkillGap.Tests
         public void TC06_ReportR1_GetEmployeeSkillGapReport_ShouldReturnExpectedResults()
         {
             // Arrange
+            var reportDaoMock = new Mock<IReportDao>();
+            var reportService = new ReportService(reportDaoMock.Object);
+
             var expected = new List<EmployeeSkillGapReport>
             {
                 new EmployeeSkillGapReport(3, "Rohan Verma", "Cloud Ops", "Junior Backend Developer", 3, 3, 8),
                 new EmployeeSkillGapReport(1, "Aarav Sharma", "Engineering", "Junior Backend Developer", 3, 2, 4)
             };
-            _reportDaoMock.Setup(d => d.GetEmployeeSkillGapReport()).Returns(expected);
+            reportDaoMock.Setup(d => d.GetEmployeeSkillGapReport()).Returns(expected);
 
             // Act
-            List<EmployeeSkillGapReport> actual = _reportService.GetEmployeeSkillGapReport();
+            var actual = reportService.GetEmployeeSkillGapReport();
 
             // Assert
             Assert.That(actual.Count, Is.EqualTo(2));
             Assert.That(actual[0].TotalGapScore, Is.EqualTo(8));
             Assert.That(actual[1].TotalGapScore, Is.EqualTo(4));
-            _reportDaoMock.Verify(d => d.GetEmployeeSkillGapReport(), Times.Once);
+            reportDaoMock.Verify(d => d.GetEmployeeSkillGapReport(), Times.Once);
         }
 
         [Test]
         public void TC06_ReportR2_GetCourseCompletionReport_ShouldReturnExpectedResults()
         {
             // Arrange
+            var reportDaoMock = new Mock<IReportDao>();
+            var reportService = new ReportService(reportDaoMock.Object);
+
             var expected = new List<CourseCompletionReport>
             {
                 new CourseCompletionReport(2, "NUnit & Clean Testing", 3, 1, 0, 0, 1, 100.00m),
                 new CourseCompletionReport(1, "SQL Server Bootcamp", 2, 0, 2, 1, 0, 0.00m)
             };
-            _reportDaoMock.Setup(d => d.GetCourseCompletionReport()).Returns(expected);
+            reportDaoMock.Setup(d => d.GetCourseCompletionReport()).Returns(expected);
 
             // Act
-            List<CourseCompletionReport> actual = _reportService.GetCourseCompletionReport();
+            var actual = reportService.GetCourseCompletionReport();
 
             // Assert
             Assert.That(actual.Count, Is.EqualTo(2));
             Assert.That(actual[0].CompletionRatePercent, Is.EqualTo(100.00m));
             Assert.That(actual[1].CompletionRatePercent, Is.EqualTo(0.00m));
-            _reportDaoMock.Verify(d => d.GetCourseCompletionReport(), Times.Once);
+            reportDaoMock.Verify(d => d.GetCourseCompletionReport(), Times.Once);
         }
 
         [Test]
         public void TC06_ReportR3_GetMostRequiredSkillsReport_ShouldReturnExpectedResults()
         {
             // Arrange
+            var reportDaoMock = new Mock<IReportDao>();
+            var reportService = new ReportService(reportDaoMock.Object);
+
             var expected = new List<MostRequiredSkillReport>
             {
                 new MostRequiredSkillReport(1, "C# Programming", "Programming", 2, 4.00m, 5),
                 new MostRequiredSkillReport(2, "SQL Server & T-SQL", "Database", 2, 3.50m, 4)
             };
-            _reportDaoMock.Setup(d => d.GetMostRequiredSkillsReport()).Returns(expected);
+            reportDaoMock.Setup(d => d.GetMostRequiredSkillsReport()).Returns(expected);
 
             // Act
-            List<MostRequiredSkillReport> actual = _reportService.GetMostRequiredSkillsReport();
+            var actual = reportService.GetMostRequiredSkillsReport();
 
             // Assert
             Assert.That(actual.Count, Is.EqualTo(2));
             Assert.That(actual[0].RolesRequiringSkill, Is.EqualTo(2));
             Assert.That(actual[0].AvgRequiredLevel, Is.EqualTo(4.00m));
-            _reportDaoMock.Verify(d => d.GetMostRequiredSkillsReport(), Times.Once);
+            reportDaoMock.Verify(d => d.GetMostRequiredSkillsReport(), Times.Once);
         }
         #endregion
     }
