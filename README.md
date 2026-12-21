@@ -111,7 +111,7 @@ dotnet run --project SkillGap/SkillGap.csproj
 ```powershell
 dotnet test
 ```
-The test suite contains **54 total test cases** using **NUnit 5** and **Moq** (in `Arrange / Act / Assert.That()` format), covering `TC01`–`TC08`, demo scenarios `A1`–`A2`, and Service-layer workflows independently of a live database.
+The test suite contains **48 total test cases** using **NUnit 5** and **Moq** (in `Arrange / Act / Assert.That()` format), covering `TC01`–`TC08`, demo scenarios `A1`–`A2`, and Service-layer workflows independently of a live database.
 
 To generate the **Coverlet + ReportGenerator** code coverage reports:
 ```powershell
@@ -188,6 +188,6 @@ reportgenerator -reports:"**/coverage.cobertura.*.xml" -targetdir:"coverage-repo
 start coverage-report-service\index.html
 ```
 
-| Test Explorer (`54 / 54` Passed) | Service-Layer Coverage Report (`65.4%` Line / `68.4%` Branch) |
+| Test Explorer (`48 / 48` Passed) | Service-Layer Coverage Report (`62.1%` Line / `60.2%` Branch) |
 | :---: | :---: |
-| ![Test Explorer (54 Passed)](Screenshots/App/Test%20case.png) | ![Coverage Report](Screenshots/App/Coverage%20Report.png) |
+| ![Test Explorer (48 Passed)](Screenshots/App/Test%20case.png) | ![Coverage Report](Screenshots/App/Coverage%20Report.png) |
